@@ -1,5 +1,14 @@
 # Whisper Windows — Registro Modifiche & Changelog
 
+## [3.0.6] — In lavorazione (WIP)
+### Aggiunto
+- **Metadati Windows PE (`VersionInfo`)**: Aggiunto `Windows/version_info.txt` (collegato in `WhisperStudio.spec`) con `ProductName`, `FileDescription`, `CompanyName` (`Ritolino`), `FileVersion` e `OriginalFilename`.
+- **Pipeline Release & Firma Authenticode Gratuita (SignPath.io)**: Aggiunto workflow `.github/workflows/windows-release.yml` per compilazione Windows x64 portatile, firma digitale gratuita tramite SignPath.io Foundation e pubblicazione asset su GitHub Releases.
+- **Checklist Gratuita Whitelisting AV**: Aggiunto `Windows/docs/RELEASE_AV_CHECKLIST.md` con la procedura operativa gratuita per SignPath.io, VirusTotal, Kaspersky OpenTIP e Microsoft WDSI.
+
+### Migliorato
+- **Caricamento DLL CUDA senza `ctypes.CDLL` (`_preload_cuda_libraries`)**: Rimossa la chiamata manuale `ctypes.CDLL` all'avvio su `cublasLt64_12.dll` e `cublas64_12.dll`; le directory vengono registrate tramite `os.add_dll_directory` (con handle persistenti in `_DLL_DIR_HANDLES`) e `PATH`, riducendo i falsi positivi euristici AV e mantenendo intatta la portabilità (`BASE_DIR/models`).
+
 ## [3.0.5] — Novembre 2026
 ### Modificato
 - **Allineamento UI al design macOS (Apple Squircle Concentrico)**: layout piatto senza card flottanti (sidebar 295px + divisore 1px; pannello destro con header coda / area contenuto / dock azioni separati da bordi 1px); titolo `Whisper Studio` con sottotitolo `Versione 3.0.5 • PyQt6` e badge hardware sotto; card RAM/VRAM con barra capsula 6px a tinta di pressione (indigo/ambra/rosso); `AnimatedSegmentedSwitch` squircle (raggio 10, cursore indigo pieno raggio 7, altezza 32); card modello automatico con icona + spunta; pulsanti-card modello manuale senza contenitore; formati export in card raggruppata con switch `AppleSwitchCheckBox` 36x20 (ordine .docx poi .txt); drop zone centrata max 460px con icona `waveform.badge.plus` vettoriale; barra progresso piatta 10px; icona app con maschera squircle di LM Studio.

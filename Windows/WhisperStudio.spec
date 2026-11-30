@@ -88,6 +88,7 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon=str(spec_dir / 'wispr.ico'),
+    version=str(spec_dir / 'version_info.txt'),
 )
 
 coll = COLLECT(

@@ -114,10 +114,13 @@ VALID_EXTENSIONS = {
 # ==============================================================================
 # WINDOWS CUDA & CUBLAS DLL PRELOADING
 # ==============================================================================
+_DLL_DIR_HANDLES = []
+
+
 def _preload_cuda_libraries():
     """
-    Preloads dynamic NVIDIA CUDA / cuBLAS libraries (cublasLt64_12.dll and cublas64_12.dll)
-    to guarantee full GPU acceleration out of the box without requiring CUDA Toolkit.
+    Registers bundled NVIDIA CUDA / cuBLAS DLL directories via os.add_dll_directory
+    and PATH to guarantee GPU acceleration out of the box without manual ctypes.CDLL calls.
     """
     search_dirs = [
         BASE_DIR,
@@ -135,13 +138,17 @@ def _preload_cuda_libraries():
         pass
 
     added_paths = []
+    seen_paths = set()
     for d in search_dirs:
         p = d.resolve() if hasattr(d, 'resolve') else Path(d)
         if p.exists():
             p_str = str(p)
+            if p_str in seen_paths:
+                continue
+            seen_paths.add(p_str)
             if hasattr(os, "add_dll_directory"):
                 try:
-                    os.add_dll_directory(p_str)
+                    _DLL_DIR_HANDLES.append(os.add_dll_directory(p_str))
                 except Exception:
                     pass
             added_paths.append(p_str)
@@ -150,26 +157,7 @@ def _preload_cuda_libraries():
         cur_path = os.environ.get("PATH", "")
         os.environ["PATH"] = os.pathsep.join(added_paths) + os.pathsep + cur_path
 
-    for dll_name in ("cublasLt64_12.dll", "cublas64_12.dll"):
-        loaded = False
-        for d in search_dirs:
-            cand = Path(d) / dll_name
-            if cand.is_file():
-                try:
-                    ctypes.CDLL(str(cand))
-                    loaded = True
-                    logging.info(f"Precaricata libreria CUDA: {cand}")
-                    break
-                except Exception as e:
-                    logging.warning(f"Impossibile caricare {cand}: {e}")
-        if not loaded:
-            try:
-                ctypes.CDLL(dll_name)
-                logging.info(f"Precaricata libreria CUDA via sistema: {dll_name}")
-            except Exception:
-                pass
-
-# Run CUDA preload immediately upon startup
+# Register CUDA DLL directories immediately upon startup
 _preload_cuda_libraries()
 
 # ==============================================================================

@@ -5,6 +5,22 @@ For full low-level engineering notes and bug reports, see [`macOS/docs/CHANGELOG
 
 ---
 
+## [3.0.6] — Unreleased (WIP)
+
+### Changed
+- **Privacy & Copyright Alignment (`LICENSE`, `README*.md`):** Aligned all copyright and author references to `Ritolino` (`@Ritolino`).
+- **Windows Code Signing Policy (`README.md`, `README.it.md`):** Added official SignPath.io / SignPath Foundation free open-source code signing attribution under the Download section.
+
+### Windows Edition
+- **Windows PE `VersionInfo` Metadata (`Windows/version_info.txt`, `Windows/WhisperStudio.spec`):** Embedded complete Windows PE version metadata (`ProductName: Whisper Studio`, `CompanyName: Ritolino`, `FileVersion: 3.0.6.0`, zero PII) into `WhisperStudio.exe`.
+- **CUDA DLL Resolution without `ctypes.CDLL` (`_preload_cuda_libraries`):** Removed manual startup `ctypes.CDLL` calls for `cublasLt64_12.dll` and `cublas64_12.dll`, using persistent `os.add_dll_directory` handles (`_DLL_DIR_HANDLES`) + `PATH` while keeping the app 100% portable (`BASE_DIR/models`).
+- **Automated Windows Build & Free Authenticode Signing (`.github/workflows/windows-release.yml`):** Added GitHub Actions workflow for portable Windows x64 builds with SignPath.io Foundation Authenticode signing and documented the free post-release AV whitelisting checklist (`Windows/docs/RELEASE_AV_CHECKLIST.md`: VirusTotal, Kaspersky OpenTIP, Microsoft WDSI).
+
+### Post-Release Action (GitHub)
+- After publishing the clean `v3.0.6` `.zip` archives for macOS and Windows, delete the legacy GitHub Releases / `.zip` assets (`v2.7.0`–`v3.0.5`) so only clean releases without personal data remain online.
+
+---
+
 ## [3.0.5] — 2026-11-16 (Unified Apple Squircle Concentrico & Native macOS SwiftUI Rewrite)
 
 ### Added & Changed (Cross-Platform)

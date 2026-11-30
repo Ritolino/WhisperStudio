@@ -31,6 +31,8 @@ Un'applicazione desktop nativa, **privacy-first e con esecuzione 100% locale** p
 > - **macOS:** Whisper Studio utilizza una firma locale gratuita *ad-hoc* (`codesign -s -`) anziché un certificato Apple Developer a pagamento. Trascina `Whisper Studio.app` in **`/Applications`**, prova ad aprirla una volta → **Fine**, poi autorizzala in **Impostazioni di Sistema → Privacy e Sicurezza → Apri comunque** (oppure esegui da Terminale: `xattr -dr com.apple.quarantine "/Applications/Whisper Studio.app" && open "/Applications/Whisper Studio.app"`).
 > - **Windows:** Poiché `WhisperStudio.exe` è un eseguibile open-source PyInstaller senza certificato EV commerciale, Windows SmartScreen o l'antivirus possono mostrare un avviso al primo avvio (*Editore sconosciuto*). Tutto il codice sorgente è aperto e verificabile in questo repository.
 
+> **Firma Digitale (Code Signing):** La firma digitale gratuita delle build Windows è fornita da [SignPath.io](https://signpath.io/), utilizzando un certificato di [SignPath Foundation](https://signpath.org/).
+
 ---
 
 ## ✨ Caratteristiche Principali

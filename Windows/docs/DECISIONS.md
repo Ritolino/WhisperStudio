@@ -87,3 +87,15 @@
 - **Contesto:** Il loop modale OLE di `QDrag.exec()` bloccava `WM_MOUSEWHEEL` durante il riordino della coda e l'uso di `SetWindowsHookExW` / chiamate `ctypes.CDLL("nvml.dll")` ogni 2,5s / connessioni HTTPS concorrenti durante il download modelli poteva innescare il modulo euristico di Kaspersky (`PDM:Exploit.Win32.Generic.nblk`).
 - **Decisione:** Sostituire `QDrag.exec()` per il riordino interno delle card con un drag-and-drop puro Qt (`QueueItemCard` + `QueueListWidget` con ghost `QLabel` trasparente agli eventi mouse, forwarding `wheelEvent` e auto-scroll ai bordi); cachare l'handle `nvml.dll`; sospendere polling VRAM/RAM e check aggiornamenti GitHub mentre `ModelDownloadWorker` è attivo.
 - **Conseguenze:** Scroll con rotellina fluido durante il trascinamento senza alcun hook Win32 né `QDrag` OLE interno, e profilo comportamentale molto più pulito verso gli antivirus.
+
+### DEC-016: Prossima Evoluzione Architetturale — Separazione Pacchetto Base da Runtime CUDA (Post-`v3.0.5`)
+- **Data:** 2026-11-16
+- **Contesto:** Il pacchetto standalone `v3.0.5` include le DLL NVIDIA CUDA 12 / cuDNN 9 (~2 GB non compressi, ~1,48 GB in `.zip`), portando l'archivio vicino al limite di 2 GiB delle GitHub Releases nonostante l'assenza di modelli pre-caricati.
+- **Decisione (Pianificata per versioni future):** Separare il pacchetto Base leggero (CPU / UI, ~150–250 MB) dal runtime GPU CUDA (scaricato on-demand al primo avvio su GPU NVIDIA rilevata, oppure distribuito come add-on/installer LZMA2 o valutando backend C++ senza cuDNN).
+- **Conseguenze:** Riduzione drastica del peso dei download su GitHub Releases e miglior esperienza di aggiornamento per l'utente finale.
+
+### DEC-015: Identità PE (`VersionInfo`), Rimozione `ctypes.CDLL` CUDA e Pipeline SignPath.io (Portable)
+- **Data:** 2026-11-30
+- **Contesto:** Anche dopo la rimozione di `SetWindowsHookExW`, l'eseguibile PyInstaller non firmato continuava a subire falsi positivi comportamentali su Kaspersky (`PDM:Exploit.Win32.Generic`) sui PC utenti. Spostare i modelli in `%LOCALAPPDATA%` avrebbe rotto la natura 100% portatile dell'app.
+- **Decisione:** Mantenere `BASE_DIR / "models"` per preservare la portabilità totale; rimuovere le chiamate manuali `ctypes.CDLL` in `_preload_cuda_libraries()` mantenendo `os.add_dll_directory` con handle persistenti (`_DLL_DIR_HANDLES`) + `PATH`; aggiungere `Windows/version_info.txt` a `WhisperStudio.spec`; configurare `.github/workflows/windows-release.yml` per firma Authenticode gratuita tramite **SignPath.io Foundation** e documentare il whitelisting gratuito post-release in `Windows/docs/RELEASE_AV_CHECKLIST.md`.
+- **Conseguenze:** Piena compatibilità con aggiornamenti dalle versioni precedenti, nessun impatto su peso o prestazioni, identità chiara del binario PE e percorso gratuito completo verso eseguibili firmati e riconosciuti da Kaspersky/SmartScreen per tutti gli utenti.

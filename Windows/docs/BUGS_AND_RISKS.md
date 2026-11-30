@@ -11,8 +11,13 @@
 - **Mitigazione:** Il modulo `safe_save_transcription` tenta il salvataggio: in caso di blocco, genera automaticamente un file incrementale `(1)`, `(2)`, ecc.
 
 ### R-WIN-03: Falsi Positivi Antivirus (`PDM:Exploit.Win32.Generic.nblk`)
-- **Descrizione:** Gli eseguibili generati con PyInstaller (`--onedir` o `--onefile`) non firmati digitalmente possono innescare falsi allarmi comportamentali (es. Kaspersky `PDM:Exploit.Win32.Generic.nblk`) durante il download dei modelli da Hugging Face, quando coesistono connessioni HTTPS concorrenti, scrittura di grossi file binari nella cartella applicativa e chiamate cicliche `ctypes` (`nvml.dll` / `kernel32`) o hook Win32.
-- **Mitigazione:** Distribuzione `--onedir` (`WhisperStudio.exe` + `_internal`), caching dell'handle `nvml.dll` (caricamento singolo invece che ogni 2,5s), sospensione del polling memoria e del check aggiornamenti GitHub durante il download dei modelli, ed eliminazione di `SetWindowsHookExW` sostituendo `QDrag` interno con un trascinamento puro Qt. Resta consigliata l'esclusione della cartella applicativa nell'antivirus in caso di eseguibile non firmato.
+- **Descrizione:** Gli eseguibili generati con PyInstaller (`--onedir` o `--onefile`) non firmati digitalmente possono innescare falsi allarmi comportamentali (es. Kaspersky `PDM:Exploit.Win32.Generic.nblk` o avvisi SmartScreen) sui PC degli utenti finali, in particolare in assenza di firma Authenticode e metadati PE `VersionInfo`, oppure in presenza di chiamate manuali `ctypes.CDLL` all'avvio.
+- **Mitigazione:**
+  - Distribuzione `--onedir` (`WhisperStudio.exe` + `_internal`), mantenendo la piena portabilità (`BASE_DIR\models`).
+  - Metadati Windows PE `VersionInfo` integrati in `Windows/version_info.txt` (`WhisperStudio.spec`).
+  - Rimozione del precaricamento manuale `ctypes.CDLL` in `_preload_cuda_libraries()` (sostituito da `os.add_dll_directory` con handle persistenti in `_DLL_DIR_HANDLES` + `PATH`).
+  - Caching dell'handle `nvml.dll`, sospensione polling memoria e check GitHub durante il download modelli, ed eliminazione hook Win32 (`SetWindowsHookExW`).
+  - Pipeline GitHub Actions (`.github/workflows/windows-release.yml`) predisposta per firma Authenticode gratuita **SignPath.io Foundation** e procedura di whitelisting gratuito in `Windows/docs/RELEASE_AV_CHECKLIST.md` (Kaspersky OpenTIP + Microsoft WDSI).
 
 ---
 

@@ -31,6 +31,8 @@ A **privacy-first, 100% locally executing** native audio and video transcription
 > - **macOS:** Whisper Studio uses an ad-hoc local signature (`codesign -s -`) rather than a paid Apple Developer notarization certificate. Drag `Whisper Studio.app` into **`/Applications`**, try opening it once → **Done**, then allow it in **System Settings → Privacy & Security → Open Anyway** (or run `xattr -dr com.apple.quarantine "/Applications/Whisper Studio.app" && open "/Applications/Whisper Studio.app"`).
 > - **Windows:** Because `WhisperStudio.exe` is an open-source PyInstaller standalone bundle without a paid EV signing certificate, Windows SmartScreen or antivirus heuristics may prompt on first run (*Unknown Publisher*). You can audit or compile the full source directly from this repository.
 
+> **Code Signing Policy:** Free code signing for Windows builds is provided by [SignPath.io](https://signpath.io/), using a certificate by [SignPath Foundation](https://signpath.org/).
+
 ---
 
 ## ✨ Features
