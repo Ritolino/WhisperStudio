@@ -17,7 +17,7 @@
   - Metadati Windows PE `VersionInfo` integrati in `Windows/version_info.txt` (`WhisperStudio.spec`).
   - Rimozione del precaricamento manuale `ctypes.CDLL` in `_preload_cuda_libraries()` (sostituito da `os.add_dll_directory` con handle persistenti in `_DLL_DIR_HANDLES` + `PATH`).
   - Caching dell'handle `nvml.dll`, sospensione polling memoria e check GitHub durante il download modelli, ed eliminazione hook Win32 (`SetWindowsHookExW`).
-  - Pipeline GitHub Actions (`.github/workflows/windows-release.yml`) predisposta per firma Authenticode gratuita **SignPath.io Foundation** e procedura di whitelisting gratuito in `Windows/docs/RELEASE_AV_CHECKLIST.md` (Kaspersky OpenTIP + Microsoft WDSI).
+  - Pipeline GitHub Actions (`.github/workflows/windows-release.yml`) per build pulite x64 e procedura di whitelisting gratuito in `Windows/docs/RELEASE_AV_CHECKLIST.md` (VirusTotal, Kaspersky OpenTIP e Microsoft WDSI).
 
 ---
 

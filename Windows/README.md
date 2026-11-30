@@ -3,7 +3,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(64--bit)-blue?logo=windows&logoColor=white)](https://github.com/Ritolino/WhisperStudio)
 [![Engine](https://img.shields.io/badge/Engine-NVIDIA%20CUDA%20%2F%20CPU-green?logo=nvidia)](https://developer.nvidia.com/cuda-toolkit)
 [![UI](https://img.shields.io/badge/UI-PyQt6%20Modern%20Dark-purple)](https://riverbankcomputing.com/software/pyqt/)
-[![Release](https://img.shields.io/badge/Release-v3.0.5-orange)](https://github.com/Ritolino/WhisperStudio/releases/tag/v3.0.5)
+[![Release](https://img.shields.io/badge/Release-v3.0.6-orange)](https://github.com/Ritolino/WhisperStudio/releases/tag/v3.0.6)
 
 A standalone, portable, 100% local audio and video transcription studio tailored for **Windows 10/11**, powered by Faster-Whisper (CTranslate2) with NVIDIA CUDA 12 GPU acceleration and multithreaded CPU fallback.
 

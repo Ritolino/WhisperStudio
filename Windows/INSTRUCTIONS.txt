@@ -1,6 +1,6 @@
 ========================================================================
                           WHISPER STUDIO
-                Studio Edition (v3.0.5) — Windows Edition
+                Studio Edition (v3.0.6) — Windows Edition
             Local AI-Powered Audio & Video Transcription Studio
 ========================================================================
 
@@ -8,7 +8,7 @@ ABOUT:
 A native, standalone, portable, and completely private Windows application 
 to transcribe any audio or video file into Plain Text (.txt) or Word (.docx).
 Featuring a modern dark PyQt6 graphical interface aligned with the macOS Edition 
-(v3.0.5), Whisper Studio requires no account, enforces no duration limits, 
+(v3.0.6), Whisper Studio requires no account, enforces no duration limits, 
 and is heavily optimized for dedicated NVIDIA GeForce RTX / GTX (CUDA) graphics 
 cards as well as multithreaded Intel and AMD processors.
 

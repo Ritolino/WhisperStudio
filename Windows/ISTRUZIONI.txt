@@ -1,6 +1,6 @@
 ========================================================================
                           WHISPER STUDIO
-                Studio Edition (v3.0.5) — Windows Edition
+                Studio Edition (v3.0.6) — Windows Edition
     Trascrizione Audio & Video Locale con Intelligenza Artificiale
 ========================================================================
 
@@ -8,7 +8,7 @@ COS'È:
 Un'applicazione professionale autonoma, portatile e completamente privata per
 trascrivere qualsiasi file audio o video in formato Testo (.txt) o Word (.docx).
 Dotata di una splendida interfaccia grafica moderna (PyQt6) allineata alla
-versione macOS (v3.0.5), non richiede account, non ha limiti di durata ed è
+versione macOS (v3.0.6), non richiede account, non ha limiti di durata ed è
 ottimizzata sia per schede video dedicate NVIDIA GeForce RTX / GTX (CUDA) sia
 per processori multithread Intel e AMD.
 

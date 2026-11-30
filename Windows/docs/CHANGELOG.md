@@ -3,8 +3,8 @@
 ## [3.0.6] — In lavorazione (WIP)
 ### Aggiunto
 - **Metadati Windows PE (`VersionInfo`)**: Aggiunto `Windows/version_info.txt` (collegato in `WhisperStudio.spec`) con `ProductName`, `FileDescription`, `CompanyName` (`Ritolino`), `FileVersion` e `OriginalFilename`.
-- **Pipeline Release & Firma Authenticode Gratuita (SignPath.io)**: Aggiunto workflow `.github/workflows/windows-release.yml` per compilazione Windows x64 portatile, firma digitale gratuita tramite SignPath.io Foundation e pubblicazione asset su GitHub Releases.
-- **Checklist Gratuita Whitelisting AV**: Aggiunto `Windows/docs/RELEASE_AV_CHECKLIST.md` con la procedura operativa gratuita per SignPath.io, VirusTotal, Kaspersky OpenTIP e Microsoft WDSI.
+- **Pipeline Release Windows (`.github/workflows/windows-release.yml`)**: Aggiunto workflow GitHub Actions per compilazione Windows x64 portatile e allegato automatico su GitHub Releases.
+- **Checklist Gratuita Whitelisting AV**: Aggiunto `Windows/docs/RELEASE_AV_CHECKLIST.md` con la procedura operativa gratuita per VirusTotal, Kaspersky OpenTIP e Microsoft WDSI.
 
 ### Migliorato
 - **Caricamento DLL CUDA senza `ctypes.CDLL` (`_preload_cuda_libraries`)**: Rimossa la chiamata manuale `ctypes.CDLL` all'avvio su `cublasLt64_12.dll` e `cublas64_12.dll`; le directory vengono registrate tramite `os.add_dll_directory` (con handle persistenti in `_DLL_DIR_HANDLES`) e `PATH`, riducendo i falsi positivi euristici AV e mantenendo intatta la portabilità (`BASE_DIR/models`).
