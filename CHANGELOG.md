@@ -5,7 +5,7 @@ For full low-level engineering notes and bug reports, see [`macOS/docs/CHANGELOG
 
 ---
 
-## [3.1.0] — Unreleased (WIP)
+## [3.1.0] — 2026-12-01 (Nuitka Windows Installer, Unified Telemetry & Repo Cleanup)
 
 ### Changed
 - **Privacy & Copyright Alignment (`LICENSE`, `README*.md`):** Aligned all copyright and author references to `Ritolino` (`@Ritolino`).

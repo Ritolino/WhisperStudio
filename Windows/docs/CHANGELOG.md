@@ -1,6 +1,6 @@
 # Whisper Windows — Registro Modifiche & Changelog
 
-## [3.1.0] — In lavorazione (WIP)
+## [3.1.0] — 2026-12-01 (Nuitka Standalone, Installer Inno Setup & Telemetria)
 ### Aggiunto
 - **Compilazione Nuitka (`--standalone`) & Metadati Windows PE (`VersionInfo`)**: Sostituito PyInstaller con **Nuitka** (`Windows/scripts/build_nuitka.ps1`) con metadati PE completi (`ProductName: Whisper Studio`, `CompanyName: Ritolino`, `FileVersion: 3.1.0.0`, Zero-PII) e raccolta deduplicata delle DLL CUDA 12 / cuDNN 9.
 - **Installer Ufficiale `Setup.exe` (Inno Setup 6)**: Introdotto `Windows/installer/WhisperStudio.iss` (`WhisperStudio-v3.1.0-Windows-Setup.exe`) al posto del pacchetto portable, con scelta libera della cartella di installazione e pagina dedicata per scegliere la **Cartella Modelli AI** (default `%LOCALAPPDATA%\WhisperStudio\models`) e disinstallazione 100% pulita (app, chiavi `HKCU`, log e modelli).

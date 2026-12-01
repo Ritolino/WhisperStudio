@@ -1,6 +1,6 @@
 # Whisper MacOS — Registro Modifiche & Changelog
 
-## [3.1.0] — In lavorazione (WIP)
+## [3.1.0] — 2026-12-01 (Telemetria Download, Segnalazione GitHub & Pulizia Menu)
 ### Aggiunto
 - **Segnalazione Problemi & Supporto (`Aiuto ➔ Segnala un problema su GitHub…`)**: Aggiunta voce dedicata nel menu Aiuto (`WhisperStudioApp.swift` / `Strings.swift` IT & EN) che apre `github.com/Ritolino/WhisperStudio/issues`, e nuova sezione in [`HelpGuideView.swift`](../App/Sources/Views/HelpGuideView.swift) con indicazione di allegare i log in `~/Library/Logs/WhisperStudio/`.
 
