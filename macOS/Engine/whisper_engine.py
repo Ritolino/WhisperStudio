@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WhisperEngine — Headless MLX Whisper backend for Whisper Studio 3.0.5 (macOS).
+WhisperEngine — Headless MLX Whisper backend for Whisper Studio 3.1.0 (macOS).
 Communicates strictly over stdin/stdout JSON Lines (one JSON object per line).
 """
 
@@ -340,14 +340,14 @@ def check_or_download_model(repo_id: str, lang: str = "it", check_abort=None):
                             self._last_speed_n = self.n
                         speed_mb = self._smooth_rate / 1_000_000
                         if lang == "it":
-                            msg = f"Download modello ({perc}%) • {mb_done:.0f} / {mb_total:.0f} MB • {speed_mb:.1f} MB/s"
+                            msg = f"⬇️ Download modello: {perc}%  |  ⚡ {speed_mb:.1f} MB/s  |  💾 {mb_done:.0f} / {mb_total:.0f} MB"
                         else:
-                            msg = f"Downloading model ({perc}%) • {mb_done:.0f} / {mb_total:.0f} MB • {speed_mb:.1f} MB/s"
+                            msg = f"⬇️ Downloading model: {perc}%  |  ⚡ {speed_mb:.1f} MB/s  |  💾 {mb_done:.0f} / {mb_total:.0f} MB"
                     else:
                         msg = (
-                            f"Download modello in corso ({perc}%)..."
+                            f"⬇️ Download modello: {perc}%"
                             if lang == "it"
-                            else f"Downloading model ({perc}%)..."
+                            else f"⬇️ Downloading model: {perc}%"
                         )
                     emit_event("download_progress", percent=perc, message=msg)
                 return res

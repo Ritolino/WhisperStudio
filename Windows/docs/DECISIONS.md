@@ -94,8 +94,12 @@
 - **Decisione (Pianificata per versioni future):** Separare il pacchetto Base leggero (CPU / UI, ~150–250 MB) dal runtime GPU CUDA (scaricato on-demand al primo avvio su GPU NVIDIA rilevata, oppure distribuito come add-on/installer LZMA2 o valutando backend C++ senza cuDNN).
 - **Conseguenze:** Riduzione drastica del peso dei download su GitHub Releases e miglior esperienza di aggiornamento per l'utente finale.
 
-### DEC-015: Identità PE (`VersionInfo`), Rimozione `ctypes.CDLL` CUDA e Checklist AV Gratuita (Portable)
+### DEC-017: Migrazione da PyInstaller a Nuitka (`--standalone`), Abbandono Portable & Installer Inno Setup (`v3.1.0`)
 - **Data:** 2026-11-30
-- **Contesto:** Anche dopo la rimozione di `SetWindowsHookExW`, l'eseguibile PyInstaller non firmato continuava a subire falsi positivi comportamentali su Kaspersky (`PDM:Exploit.Win32.Generic`) sui PC utenti. Spostare i modelli in `%LOCALAPPDATA%` avrebbe rotto la natura 100% portatile dell'app.
-- **Decisione:** Mantenere `BASE_DIR / "models"` per preservare la portabilità totale; rimuovere le chiamate manuali `ctypes.CDLL` in `_preload_cuda_libraries()` mantenendo `os.add_dll_directory` con handle persistenti (`_DLL_DIR_HANDLES`) + `PATH`; aggiungere `Windows/version_info.txt` a `WhisperStudio.spec`; configurare `.github/workflows/windows-release.yml` per build x64 pulite e documentare il whitelisting gratuito post-release in `Windows/docs/RELEASE_AV_CHECKLIST.md` (VirusTotal, Kaspersky OpenTIP, Microsoft WDSI).
-- **Conseguenze:** Piena compatibilità con aggiornamenti dalle versioni precedenti, nessun impatto su peso o prestazioni, identità chiara del binario PE e procedura gratuita per ridurre i falsi positivi su Kaspersky/SmartScreen.
+- **Contesto:** L'eseguibile PyInstaller (`runw.exe`) non firmato continuava a subire falsi positivi comportamentali su Kaspersky (`PDM:Exploit.Win32.Generic`) sui PC utenti. Inoltre, il Microsoft Store (MSIX) richiede verifica documentale e possibile esposizione di contatti pubblici (DSA UE), non desiderata al momento per mantenere Zero-PII assoluto.
+- **Decisione:**
+  1. Eliminare PyInstaller e compilare `Windows/src/whisper_studio.py` con **Nuitka (`--standalone`)** in C nativo (MinGW64 in locale, MSVC su GitHub Actions) con metadati PE `VersionInfo` completi (`CompanyName: Ritolino`, Zero-PII).
+  2. Abbandonare la modalità portable e distribuire esclusivamente tramite **Installer `Setup.exe` (Inno Setup 6)** su GitHub Releases, permettendo all'utente di scegliere liberamente sia la cartella di installazione sia la cartella dei modelli AI (default `%LOCALAPPDATA%\WhisperStudio\models`, modificabile anche in-app), con disinstallazione 100% pulita di app, registro `HKCU` e modelli.
+  3. Riorganizzare `Windows/` secondo `/ideazione` (`src/`, `resources/`, `scripts/`, `installer/`, `docs/`).
+  4. Tenere il canale **Microsoft Store (MSIX)** parcheggiato come opzione futura solo qualora la base utenti dovesse crescere in modo significativo.
+- **Conseguenze:** Eliminazione del bootloader `runw.exe`, identità PE trasparente, esperienza d'installazione/disinstallazione pulita su qualsiasi disco e Zero-PII totale mantenuto su GitHub.

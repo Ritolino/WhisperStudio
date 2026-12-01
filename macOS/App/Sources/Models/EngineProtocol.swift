@@ -1,7 +1,7 @@
 import Foundation
 
 nonisolated enum AppConstants {
-    static let version = "3.0.5"
+    static let version = "3.1.0"
     static let githubRepo = "Ritolino/WhisperStudio"
     static let validExtensions: Set<String> = [
         "mp3", "m4a", "wav", "mp4", "mov", "mkv",

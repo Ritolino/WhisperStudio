@@ -3,7 +3,7 @@
 """
 ========================================================================
                           WHISPER STUDIO
-                Studio Edition (v3.0.5) — Windows Edition
+                Studio Edition (v3.1.0) — Windows Edition
     Offline Audio & Video Transcription with NVIDIA CUDA & Intel/AMD CPU
 ========================================================================
 """
@@ -25,19 +25,19 @@ import logging
 import urllib.request
 from pathlib import Path
 
-APP_VERSION = "3.0.5"
+APP_VERSION = "3.1.0"
 GITHUB_REPO = "Ritolino/WhisperStudio"
 
 # Set resilient timeouts for Hugging Face Hub downloads and network requests
 os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "300")
 os.environ.setdefault("HF_HUB_ETAG_TIMEOUT", "60")
 
-# Multiprocessing freeze support for PyInstaller on Windows
+# Multiprocessing freeze support for compiled Windows builds
 multiprocessing.freeze_support()
 
 # Explicit Windows AppUserModelID for taskbar branding and icon association
 try:
-    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("WhisperStudio.WindowsEdition.3.0.5")
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("WhisperStudio.WindowsEdition.3.1.0")
 except Exception:
     pass
 
@@ -70,6 +70,13 @@ def apply_pyav_patch():
 
 apply_pyav_patch()
 
+# Ensure Qt6 locates Nuitka-bundled plugins (PyQt6/Qt6/plugins) before importing PyQt6
+if "__compiled__" in globals() or getattr(sys, "frozen", False):
+    _exe_dir = os.path.dirname(os.path.abspath(sys.executable))
+    _qt_plugins = os.path.join(_exe_dir, "PyQt6", "Qt6", "plugins")
+    if os.path.isdir(_qt_plugins) and not os.environ.get("QT_PLUGIN_PATH"):
+        os.environ["QT_PLUGIN_PATH"] = _qt_plugins
+
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QCheckBox, QProgressBar, QButtonGroup,
@@ -86,13 +93,74 @@ from PyQt6.QtGui import (
     QCursor
 )
 
-# Resolve base directory for assets and portable environment
-if getattr(sys, 'frozen', False):
-    DIR_CORRENTE = Path(sys._MEIPASS)
+# Resolve base directory for compiled Nuitka standalone or source layout (Windows/src/)
+IS_COMPILED = "__compiled__" in globals() or getattr(sys, "frozen", False)
+if IS_COMPILED:
     BASE_DIR = Path(sys.executable).resolve().parent
+    DIR_CORRENTE = Path(getattr(sys, "_MEIPASS", BASE_DIR))
+    RESOURCES_DIR = BASE_DIR / "resources" if (BASE_DIR / "resources").is_dir() else DIR_CORRENTE
 else:
-    DIR_CORRENTE = Path(__file__).resolve().parent
-    BASE_DIR = DIR_CORRENTE
+    _SCRIPT_DIR = Path(__file__).resolve().parent
+    BASE_DIR = _SCRIPT_DIR.parent if _SCRIPT_DIR.name.lower() == "src" else _SCRIPT_DIR
+    DIR_CORRENTE = BASE_DIR
+    RESOURCES_DIR = BASE_DIR / "resources" if (BASE_DIR / "resources").is_dir() else BASE_DIR
+
+
+def get_default_models_dir() -> Path:
+    """Default AI models cache directory inside %LOCALAPPDATA%\\WhisperStudio\\models."""
+    local_app_data = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local")))
+    return local_app_data / "WhisperStudio" / "models"
+
+
+def get_models_dir() -> Path:
+    """Returns the active AI models directory from QSettings, falling back to %LOCALAPPDATA%."""
+    try:
+        s = QSettings("WhisperStudio", "WhisperStudioWindows")
+        custom_dir = str(s.value("models_dir", "", type=str) or "").strip()
+        if custom_dir:
+            return Path(custom_dir)
+    except Exception:
+        pass
+    return get_default_models_dir()
+
+
+def migrate_legacy_models_if_needed():
+    """
+    Transparently migrates pre-v3.1.0 models from legacy BASE_DIR/models into
+    the active %LOCALAPPDATA%/custom models directory if the target has no models yet.
+    """
+    legacy_dir = BASE_DIR / "models"
+    target_dir = get_models_dir()
+    try:
+        if not legacy_dir.is_dir() or legacy_dir.resolve() == target_dir.resolve():
+            return
+    except Exception:
+        return
+
+    legacy_entries = [p for p in legacy_dir.iterdir() if p.is_dir()]
+    if not legacy_entries:
+        return
+
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for src_entry in legacy_entries:
+        dst_entry = target_dir / src_entry.name
+        if dst_entry.exists():
+            continue
+        try:
+            shutil.move(str(src_entry), str(dst_entry))
+            logging.info(f"Migrated legacy model folder to {dst_entry}")
+        except Exception:
+            try:
+                shutil.copytree(str(src_entry), str(dst_entry), dirs_exist_ok=True)
+                logging.info(f"Copied legacy model folder to {dst_entry}")
+            except Exception as e_copy:
+                logging.warning(f"Could not migrate legacy model {src_entry.name}: {e_copy}")
+
+    try:
+        if not any(legacy_dir.iterdir()):
+            legacy_dir.rmdir()
+    except Exception:
+        pass
 
 # Configure Logging in %LOCALAPPDATA%\WhisperStudio\logs to keep the project directory clean
 LOG_DIR = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "WhisperStudio" / "logs"
@@ -105,6 +173,30 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(message)s",
     encoding="utf-8"
 )
+
+import traceback as _tb
+import faulthandler as _fh
+
+try:
+    _CRASH_LOG_FH = open(LOG_DIR / "crash_native.log", "a", encoding="utf-8")
+    _fh.enable(file=_CRASH_LOG_FH)
+except Exception:
+    _CRASH_LOG_FH = None
+
+def _log_unhandled_exception(exc_type, exc_value, exc_traceback):
+    msg = "".join(_tb.format_exception(exc_type, exc_value, exc_traceback))
+    logging.critical(f"UNHANDLED EXCEPTION:\n{msg}")
+    for h in logging.getLogger().handlers:
+        try:
+            h.flush()
+        except Exception:
+            pass
+
+sys.excepthook = _log_unhandled_exception
+if hasattr(threading, "excepthook"):
+    def _log_thread_exception(args):
+        _log_unhandled_exception(args.exc_type, args.exc_value, args.exc_traceback)
+    threading.excepthook = _log_thread_exception
 
 VALID_EXTENSIONS = {
     ".mp3", ".m4a", ".wav", ".mp4", ".mov", ".mkv",
@@ -535,8 +627,8 @@ def detect_system_language() -> str:
 # ==============================================================================
 STRINGS = {
     "it": {
-        "win_title": "Whisper Studio v3.0.5",
-        "sub_edition": "Versione 3.0.5 • PyQt6",
+        "win_title": "Whisper Studio v3.1.0",
+        "sub_edition": "Versione 3.1.0 • PyQt6",
         "hw_label_cuda": "NVIDIA CUDA • GPU Accelerata",
         "hw_label_cpu": "Intel / AMD • CPU Multithread",
         "mem_vram_label": "VRAM: {used:.1f} / {total:.0f} GB",
@@ -615,6 +707,9 @@ STRINGS = {
         "sett_dest_source": "Accanto al file originale",
         "sett_dest_custom": "Cartella personalizzata…",
         "sett_dest_ask": "Chiedi ogni volta",
+        "sett_models_dir": "Cartella modelli AI…",
+        "sett_models_dir_title": "Scegli la cartella per i modelli AI",
+        "sett_models_dir_busy": "Impossibile cambiare la cartella dei modelli durante un download o una trascrizione.",
         "dlg_choose_dest_title": "Scegli la cartella di destinazione delle trascrizioni",
         "err_dest_invalid_title": "Cartella di Destinazione Non Valida",
         "err_dest_invalid_msg": "La cartella personalizzata selezionata non esiste o non è accessibile in scrittura:\n{path}\n\nSeleziona una cartella valida dal menu Impostazioni prima di avviare la trascrizione.",
@@ -622,8 +717,9 @@ STRINGS = {
         "menu_guide": "Guida di Whisper Studio",
         "menu_check_updates": "Verifica Aggiornamenti...",
         "menu_open_logs": "Apri Cartella Log",
+        "menu_report_issue": "Segnala un problema su GitHub…",
         "menu_about": "Informazioni su Whisper Studio",
-        "help_title": "Guida & Istruzioni — Whisper Studio v3.0.5 (Windows)",
+        "help_title": "Guida & Istruzioni — Whisper Studio v3.1.0 (Windows)",
         "help_close": "Chiudi",
         "update_dlg_title": "Aggiornamento Disponibile — Whisper Studio",
         "update_available_header": "È disponibile una nuova versione!",
@@ -644,14 +740,14 @@ STRINGS = {
         "finished_msg": "✨ Trascrizione completata: {count} file elaborati con successo • Memoria liberata.",
         "cancelled_msg": "Operazione interrotta • Memoria RAM e VRAM liberate.",
         "about_title": "Informazioni — Whisper Studio",
-        "about_text": "<b>Whisper Studio — Edizione Windows v3.0.5</b><br><br>"
+        "about_text": "<b>Whisper Studio — Edizione Windows v3.1.0</b><br><br>"
                       "Sviluppato con interfaccia grafica moderna PyQt6 e motore Faster-Whisper.<br>"
                       "Ottimizzato per GPU NVIDIA (CUDA) e CPU Intel/AMD.<br><br>"
                       "<i>100% Offline • Riservatezza Totale • Nessun dato inviato online.</i>"
     },
     "en": {
-        "win_title": "Whisper Studio v3.0.5",
-        "sub_edition": "Version 3.0.5 • PyQt6",
+        "win_title": "Whisper Studio v3.1.0",
+        "sub_edition": "Version 3.1.0 • PyQt6",
         "hw_label_cuda": "NVIDIA CUDA • GPU Accelerated",
         "hw_label_cpu": "Intel / AMD • CPU Multithread",
         "mem_vram_label": "VRAM: {used:.1f} / {total:.0f} GB",
@@ -730,6 +826,9 @@ STRINGS = {
         "sett_dest_source": "Next to original file",
         "sett_dest_custom": "Custom folder…",
         "sett_dest_ask": "Ask every time",
+        "sett_models_dir": "AI models folder…",
+        "sett_models_dir_title": "Choose AI models folder",
+        "sett_models_dir_busy": "Cannot change the models folder during an active download or transcription.",
         "dlg_choose_dest_title": "Choose transcription destination folder",
         "err_dest_invalid_title": "Invalid Destination Folder",
         "err_dest_invalid_msg": "The selected custom folder does not exist or is not writable:\n{path}\n\nPlease choose a valid folder from the Settings menu before starting transcription.",
@@ -737,8 +836,9 @@ STRINGS = {
         "menu_guide": "Whisper Studio Guide",
         "menu_check_updates": "Check for Updates...",
         "menu_open_logs": "Open Log Folder",
+        "menu_report_issue": "Report an Issue on GitHub…",
         "menu_about": "About Whisper Studio",
-        "help_title": "User Guide — Whisper Studio v3.0.5 (Windows)",
+        "help_title": "User Guide — Whisper Studio v3.1.0 (Windows)",
         "help_close": "Close",
         "update_dlg_title": "Update Available — Whisper Studio",
         "update_available_header": "A new version is available!",
@@ -759,7 +859,7 @@ STRINGS = {
         "finished_msg": "✨ Transcription completed: {count} files processed successfully • Memory reclaimed.",
         "cancelled_msg": "Operation cancelled • RAM and VRAM reclaimed.",
         "about_title": "About — Whisper Studio",
-        "about_text": "<b>Whisper Studio — Windows Edition v3.0.5</b><br><br>"
+        "about_text": "<b>Whisper Studio — Windows Edition v3.1.0</b><br><br>"
                       "Built with a sleek PyQt6 modern dark interface and the Faster-Whisper neural engine.<br>"
                       "Optimized for NVIDIA GPUs (CUDA) and Intel/AMD CPUs.<br><br>"
                       "<i>100% Offline • Zero Telemetry • Completely Private.</i>"
@@ -924,7 +1024,8 @@ def find_local_model_path(model_id: str) -> str:
             model_id
         ]
 
-    for base in [BASE_DIR / "models", DIR_CORRENTE / "models"]:
+    models_dir = get_models_dir()
+    for base in [models_dir, BASE_DIR / "models", DIR_CORRENTE / "models"]:
         for fn in folder_names:
             candidates.append(base / fn)
 
@@ -1010,7 +1111,7 @@ def is_model_cached(model_name: str) -> bool:
 def cleanup_partial_model_download(model_name: str):
     """Elimina i file .part e l'eventuale cartella di download incompleta dalla cache."""
     _, folder_slug = _resolve_model_repo_and_slug(model_name)
-    dest_dir = BASE_DIR / "models" / folder_slug
+    dest_dir = get_models_dir() / folder_slug
     if not dest_dir.exists() or is_model_dir_complete(dest_dir):
         return
     try:
@@ -1043,7 +1144,7 @@ def download_model_safely(model_name: str, callback_progresso=None, is_aborted=N
     WEIGHT_FILE_NAMES = ("model.bin", "model.safetensors", "weights.safetensors", "weights.npz")
     repo_id, folder_slug = _resolve_model_repo_and_slug(model_name)
 
-    dest_dir = BASE_DIR / "models" / folder_slug
+    dest_dir = get_models_dir() / folder_slug
     dest_dir.mkdir(parents=True, exist_ok=True)
 
     headers = {
@@ -1200,16 +1301,16 @@ def download_model_safely(model_name: str, callback_progresso=None, is_aborted=N
                                 cur_mb = total_downloaded_bytes / 1_000_000.0
                                 tot_mb = total_bytes_expected / 1_000_000.0
                                 if lang == "it":
-                                    msg = f"Download modello: {int(perc)}% • {speed_mb_s:.1f} MB/s • {cur_mb:.0f}/{tot_mb:.0f} MB"
+                                    msg = f"⬇️ Download modello: {int(perc)}%  |  ⚡ {speed_mb_s:.1f} MB/s  |  💾 {cur_mb:.0f} / {tot_mb:.0f} MB"
                                 else:
-                                    msg = f"Downloading model: {int(perc)}% • {speed_mb_s:.1f} MB/s • {cur_mb:.0f}/{tot_mb:.0f} MB"
+                                    msg = f"⬇️ Downloading model: {int(perc)}%  |  ⚡ {speed_mb_s:.1f} MB/s  |  💾 {cur_mb:.0f} / {tot_mb:.0f} MB"
                             else:
                                 cur_mb = total_downloaded_bytes / 1_000_000.0
                                 perc = 50.0
                                 if lang == "it":
-                                    msg = f"Download modello in corso • {speed_mb_s:.1f} MB/s • {cur_mb:.0f} MB"
+                                    msg = f"⬇️ Download modello  |  ⚡ {speed_mb_s:.1f} MB/s  |  💾 {cur_mb:.0f} MB"
                                 else:
-                                    msg = f"Downloading model • {speed_mb_s:.1f} MB/s • {cur_mb:.0f} MB"
+                                    msg = f"⬇️ Downloading model  |  ⚡ {speed_mb_s:.1f} MB/s  |  💾 {cur_mb:.0f} MB"
 
                             if callback_progresso:
                                 callback_progresso(perc / 100.0, msg)
@@ -1703,7 +1804,7 @@ class TrascrizioneWorkerThread(QThread):
                 model_path_or_id,
                 device=dev,
                 compute_type=comp,
-                download_root=str(BASE_DIR / "models"),
+                download_root=str(get_models_dir()),
                 local_files_only=True
             )
 
@@ -3266,7 +3367,7 @@ class HelpGuideDialog(QDialog):
     def _get_html_content(self) -> str:
         if self.lang == "it":
             return """
-            <h2 style='color: #ffffff; margin-bottom: 4px;'>Whisper Studio v3.0.5 — Guida & Istruzioni</h2>
+            <h2 style='color: #ffffff; margin-bottom: 4px;'>Whisper Studio v3.1.0 — Guida & Istruzioni</h2>
             <p style='color: #818cf8; font-weight: bold; margin-top: 0;'>Trascrizione Audio & Video Offline con NVIDIA CUDA & Intel/AMD CPU</p>
             <hr style='border: 0; border-top: 1px solid #27272a;'>
             
@@ -3293,11 +3394,14 @@ class HelpGuideDialog(QDialog):
             <p>I file trascritti vengono salvati automaticamente nella stessa cartella dei file multimediali d'origine con la data e l'ora formattate.</p>
             
             <h3 style='color: #e4e4e7;'>Formati Supportati:</h3>
-            <p>MP3, WAV, M4A, AAC, MP4, MKV, FLAC, OGG, WEBM, MOV, WMA, ALAC, OPUS.</p>
+            <p>MP3, WAV, M4A, AAC, MP4, MKV, FLAC, OGG, WEBM, MOV, WMA, ALAC, OPUS, AIFF.</p>
+
+            <h3 style='color: #f87171;'>Segnalazione Problemi &amp; Bug:</h3>
+            <p>Se riscontri un errore o un arresto imprevisto, apri una segnalazione (Issue) su <a href='https://github.com/Ritolino/WhisperStudio/issues' style='color: #818cf8;'>github.com/Ritolino/WhisperStudio/issues</a> allegando il file <b>whisper_studio.log</b> (apribile rapidamente da <i>Aiuto → Apri Cartella Log</i>).</p>
             """
         else:
             return """
-            <h2 style='color: #ffffff; margin-bottom: 4px;'>Whisper Studio v3.0.5 — User Guide & Instructions</h2>
+            <h2 style='color: #ffffff; margin-bottom: 4px;'>Whisper Studio v3.1.0 — User Guide & Instructions</h2>
             <p style='color: #818cf8; font-weight: bold; margin-top: 0;'>Offline Audio & Video Transcription powered by NVIDIA CUDA & Intel/AMD CPU</p>
             <hr style='border: 0; border-top: 1px solid #27272a;'>
             
@@ -3324,7 +3428,10 @@ class HelpGuideDialog(QDialog):
             <p>Transcribed files are automatically saved next to original media files and revealed upon completion.</p>
             
             <h3 style='color: #e4e4e7;'>Supported Formats:</h3>
-            <p>MP3, WAV, M4A, AAC, MP4, MKV, FLAC, OGG, WEBM, MOV, WMA, ALAC, OPUS.</p>
+            <p>MP3, WAV, M4A, AAC, MP4, MKV, FLAC, OGG, WEBM, MOV, WMA, ALAC, OPUS, AIFF.</p>
+
+            <h3 style='color: #f87171;'>Reporting Issues &amp; Logs:</h3>
+            <p>If you encounter an error or unexpected crash, please open an Issue on <a href='https://github.com/Ritolino/WhisperStudio/issues' style='color: #818cf8;'>github.com/Ritolino/WhisperStudio/issues</a> and attach <b>whisper_studio.log</b> (accessible via <i>Help → Open Log Folder</i>).</p>
             """
 
 # ==============================================================================
@@ -3440,7 +3547,7 @@ def select_platform_asset_url(assets: list, fallback_url: str) -> str:
     else:
         include_tokens = ("windows", "win64", "win32", "win")
         exclude_tokens = ("macos", "mac", "osx", "darwin", "linux")
-        valid_exts = (".zip", ".exe", ".msi")
+        valid_exts = (".exe", ".msi", ".zip")
 
     for ext in valid_exts:
         for asset in assets:
@@ -3607,7 +3714,7 @@ class UpdateDialog(QDialog):
         icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         icon_pm = None
         for fname in ("wispr.png", "app_icon_black.png"):
-            p = DIR_CORRENTE / fname
+            p = RESOURCES_DIR / fname
             if p.exists():
                 pm = QPixmap(str(p))
                 if not pm.isNull():
@@ -3711,9 +3818,9 @@ class WhisperStudioWindow(QMainWindow):
         self.setAcceptDrops(True)
 
         # Set App Icon
-        icon_ico = DIR_CORRENTE / "wispr.ico"
-        icon_black = DIR_CORRENTE / "app_icon_black.png"
-        icon_png = DIR_CORRENTE / "wispr.png"
+        icon_ico = RESOURCES_DIR / "wispr.ico"
+        icon_black = RESOURCES_DIR / "app_icon_black.png"
+        icon_png = RESOURCES_DIR / "wispr.png"
         if icon_ico.exists():
             self.setWindowIcon(QIcon(str(icon_ico)))
         elif icon_black.exists():
@@ -3871,6 +3978,18 @@ class WhisperStudioWindow(QMainWindow):
         self.grp_dest.addAction(self.act_dest_ask)
         self.menu_dest.addAction(self.act_dest_ask)
 
+        self.menu_settings.addSeparator()
+
+        # Cartella modelli AI (configurabile da Setup o dall'utente in-app)
+        self.act_models_dir = QAction(self.t("sett_models_dir"), self)
+        self.act_models_dir.triggered.connect(self._seleziona_cartella_modelli)
+        self.menu_settings.addAction(self.act_models_dir)
+
+        self.act_models_dir_path = QAction("", self)
+        self.act_models_dir_path.setEnabled(False)
+        self.menu_settings.addAction(self.act_models_dir_path)
+        self._aggiorna_label_cartella_modelli()
+
         # 3. Menu Aiuto / Help
         self.menu_help = mb.addMenu(self.t("menu_help"))
         self.act_help = QAction(self.t("menu_guide"), self)
@@ -3884,6 +4003,10 @@ class WhisperStudioWindow(QMainWindow):
         self.act_logs = QAction(self.t("menu_open_logs"), self)
         self.act_logs.triggered.connect(self._apri_cartella_logs)
         self.menu_help.addAction(self.act_logs)
+
+        self.act_report_issue = QAction(self.t("menu_report_issue"), self)
+        self.act_report_issue.triggered.connect(self._apri_github_issues)
+        self.menu_help.addAction(self.act_report_issue)
 
         self.act_about = QAction(self.t("menu_about"), self)
         self.act_about.triggered.connect(self._mostra_about)
@@ -3976,6 +4099,9 @@ class WhisperStudioWindow(QMainWindow):
     def _apri_cartella_logs(self):
         open_directory_in_explorer(str(LOG_DIR))
 
+    def _apri_github_issues(self):
+        QDesktopServices.openUrl(QUrl(f"https://github.com/{GITHUB_REPO}/issues"))
+
     def _mostra_about(self):
         QMessageBox.about(self, self.t("about_title"), self.t("about_text"))
 
@@ -4027,6 +4153,31 @@ class WhisperStudioWindow(QMainWindow):
             cur_mode = self.settings.value("dest_mode", "source", type=str)
             self._set_dest_mode(cur_mode)
 
+    def _aggiorna_label_cartella_modelli(self):
+        models_p = str(get_models_dir())
+        home_str = str(Path.home())
+        disp_path = models_p.replace(home_str, "~") if models_p.startswith(home_str) else models_p
+        if len(disp_path) > 34:
+            disp_path = "…" + disp_path[-33:]
+        self.act_models_dir_path.setText(f"    {disp_path}")
+        self.act_models_dir_path.setToolTip(models_p)
+
+    def _seleziona_cartella_modelli(self):
+        is_tr = bool(self.thread_lavoro and self.thread_lavoro.isRunning())
+        is_dl = bool(self.download_worker and self.download_worker.isRunning())
+        if is_tr or is_dl:
+            QMessageBox.information(self, self.t("menu_settings"), self.t("sett_models_dir_busy"))
+            return
+        cur_dir = str(get_models_dir())
+        start_dir = cur_dir if os.path.exists(cur_dir) else str(Path.home())
+        chosen = QFileDialog.getExistingDirectory(self, self.t("sett_models_dir_title"), start_dir)
+        if chosen:
+            chosen_path = str(Path(chosen).resolve())
+            Path(chosen_path).mkdir(parents=True, exist_ok=True)
+            self.settings.setValue("models_dir", chosen_path)
+            self._aggiorna_label_cartella_modelli()
+            self._aggiorna_stato_pulsante_principale()
+
     def set_language(self, lang: str):
         if lang not in ("it", "en"):
             return
@@ -4054,6 +4205,9 @@ class WhisperStudioWindow(QMainWindow):
             self.act_dest_custom.setText(self.t("sett_dest_custom"))
             self.act_dest_ask.setText(self.t("sett_dest_ask"))
             self._aggiorna_label_cartella_personalizzata()
+            if hasattr(self, "act_models_dir"):
+                self.act_models_dir.setText(self.t("sett_models_dir"))
+                self._aggiorna_label_cartella_modelli()
 
         self.menu_help.setTitle(self.t("menu_help"))
         if self.menu_help.menuAction():
@@ -4062,6 +4216,8 @@ class WhisperStudioWindow(QMainWindow):
         if hasattr(self, "act_check_updates"):
             self.act_check_updates.setText(self.t("menu_check_updates"))
         self.act_logs.setText(self.t("menu_open_logs"))
+        if hasattr(self, "act_report_issue"):
+            self.act_report_issue.setText(self.t("menu_report_issue"))
         self.act_about.setText(self.t("menu_about"))
 
         self.retranslate_ui()
@@ -4210,8 +4366,8 @@ class WhisperStudioWindow(QMainWindow):
 
         header_box = QHBoxLayout()
         header_box.setSpacing(10)
-        icon_black = DIR_CORRENTE / "app_icon_black.png"
-        icon_png = DIR_CORRENTE / "wispr.png"
+        icon_black = RESOURCES_DIR / "app_icon_black.png"
+        icon_png = RESOURCES_DIR / "wispr.png"
         logo_src = icon_black if icon_black.exists() else icon_png
         if logo_src.exists():
             logo_lbl = QLabel()
@@ -5139,7 +5295,7 @@ class WhisperStudioWindow(QMainWindow):
         self.lbl_stato.setStyleSheet("color: #e4e4e7; font-size: 13px; background: transparent;")
         self.prog_bar.setValue(perc_tot)
         self.lbl_stato.setText(txt_tot)
-        is_loading = any(k in txt_tot.lower() for k in ["inizializzaz", "initializ", "caricamento", "loading", "attendere", "wait"]) and not ("download modello:" in txt_tot.lower() or "downloading model:" in txt_tot.lower())
+        is_loading = any(k in txt_tot.lower() for k in ["inizializzaz", "initializ", "caricamento", "loading", "attendere", "wait"]) and not ("download modello" in txt_tot.lower() or "downloading model" in txt_tot.lower())
         if is_loading:
             if hasattr(self, 'spinner_loading'):
                 self.spinner_loading.start()
@@ -5351,10 +5507,11 @@ class WhisperStudioWindow(QMainWindow):
         event.accept()
 
 def avvia_gui():
+    migrate_legacy_models_if_needed()
     app = QApplication(sys.argv)
-    icon_ico = DIR_CORRENTE / "wispr.ico"
-    icon_black = DIR_CORRENTE / "app_icon_black.png"
-    icon_png = DIR_CORRENTE / "wispr.png"
+    icon_ico = RESOURCES_DIR / "wispr.ico"
+    icon_black = RESOURCES_DIR / "app_icon_black.png"
+    icon_png = RESOURCES_DIR / "wispr.png"
     if icon_ico.exists():
         app.setWindowIcon(QIcon(str(icon_ico)))
     elif icon_black.exists():

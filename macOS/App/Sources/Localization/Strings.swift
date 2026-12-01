@@ -31,7 +31,7 @@ enum S {
 
     private static let it: [String: String] = [
         "win_title": "Whisper Studio",
-        "sub_edition": "Versione 3.0.5 • Native SwiftUI",
+        "sub_edition": "Versione 3.1.0 • Native SwiftUI",
         "hw_label": "Apple Silicon • GPU Metal Accelerata",
         "section_model": "MODELLO DI TRASCRIZIONE",
         "auto_tag": "Modalità Automatica Attiva",
@@ -113,8 +113,9 @@ enum S {
         "menu_help": "Aiuto",
         "menu_guide": "Guida di Whisper Studio",
         "menu_logs": "Log Motore...",
+        "menu_report_issue": "Segnala un problema su GitHub…",
         "menu_check_updates": "Verifica Aggiornamenti...",
-        "help_title": "Guida — Whisper Studio v3.0.5",
+        "help_title": "Guida — Whisper Studio v3.1.0",
         "help_close": "Chiudi",
         "logs_title": "Log Diagnostici Motore (WhisperEngine)",
         "logs_empty": "Nessun log registrato in questa sessione.",
@@ -136,12 +137,12 @@ enum S {
         "finished_msg": "Trascrizione completata: %d file elaborati.",
         "cancelled_msg": "Operazione interrotta.",
         "unsupported_sys_title": "Sistema non supportato",
-        "unsupported_sys_msg": "Whisper Studio 3.0.5 richiede macOS 26.0 Tahoe o successivo su Mac Apple Silicon (M1 o superiore)."
+        "unsupported_sys_msg": "Whisper Studio 3.1.0 richiede macOS 26.0 Tahoe o successivo su Mac Apple Silicon (M1 o superiore)."
     ]
 
     private static let en: [String: String] = [
         "win_title": "Whisper Studio",
-        "sub_edition": "Version 3.0.5 • Native SwiftUI",
+        "sub_edition": "Version 3.1.0 • Native SwiftUI",
         "hw_label": "Apple Silicon • Metal GPU Accelerated",
         "section_model": "TRANSCRIPTION MODEL",
         "auto_tag": "Automatic Mode Active",
@@ -223,8 +224,9 @@ enum S {
         "menu_help": "Help",
         "menu_guide": "Whisper Studio Guide",
         "menu_logs": "Engine Logs...",
+        "menu_report_issue": "Report an Issue on GitHub…",
         "menu_check_updates": "Check for Updates...",
-        "help_title": "User Guide — Whisper Studio v3.0.5",
+        "help_title": "User Guide — Whisper Studio v3.1.0",
         "help_close": "Close",
         "logs_title": "Engine Diagnostic Logs (WhisperEngine)",
         "logs_empty": "No logs recorded in this session.",
@@ -246,6 +248,6 @@ enum S {
         "finished_msg": "Transcription completed: %d files processed.",
         "cancelled_msg": "Operation cancelled.",
         "unsupported_sys_title": "Unsupported System",
-        "unsupported_sys_msg": "Whisper Studio 3.0.5 requires macOS 26.0 Tahoe or later on an Apple Silicon Mac (M1 or newer)."
+        "unsupported_sys_msg": "Whisper Studio 3.1.0 requires macOS 26.0 Tahoe or later on an Apple Silicon Mac (M1 or newer)."
     ]
 }

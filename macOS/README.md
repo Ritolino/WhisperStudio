@@ -3,7 +3,7 @@
 [![Platform](https://img.shields.io/badge/Platform-macOS%2026%2B%20(Apple%20Silicon)-blue?logo=apple&logoColor=white)](https://github.com/Ritolino/WhisperStudio)
 [![Engine](https://img.shields.io/badge/Engine-Apple%20Silicon%20(MLX)-purple?logo=apple)](https://github.com/ml-explore/mlx-examples/tree/main/whisper)
 [![UI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-purple?logo=swift)](https://developer.apple.com/xcode/swiftui/)
-[![Release](https://img.shields.io/badge/Release-v3.0.5-orange)](https://github.com/Ritolino/WhisperStudio/releases/tag/v3.0.5)
+[![Release](https://img.shields.io/badge/Release-v3.1.0-orange)](https://github.com/Ritolino/WhisperStudio/releases/tag/v3.1.0)
 
 Standalone, 100% local, privacy-first audio and video transcription app tailored specifically for **Apple Silicon** (M1, M2, M3, M4, M5) on **macOS 26.0 Tahoe** or later, pairing a **native SwiftUI + AppKit** interface with an isolated **Apple MLX Metal** engine.
 
@@ -22,7 +22,7 @@ Standalone, 100% local, privacy-first audio and video transcription app tailored
 ---
 
 ## 🚀 Building & Installing `.app`
-Requirements: macOS 26.0+ (Apple Silicon `arm64`), Xcode / Swift Command Line Tools (`swift 6.x`), a static/local `ffmpeg` `arm64` binary placed at `macOS/ffmpeg` (e.g. via `brew install ffmpeg && cp "$(which ffmpeg)" macOS/ffmpeg`), and Python 3.12 with [`Engine/requirements-engine.txt`](Engine/requirements-engine.txt) dependencies.
+Requirements: macOS 26.0+ (Apple Silicon `arm64`), Xcode / Swift Command Line Tools (`swift 6.x`), a static/local `ffmpeg` `arm64` binary placed at `macOS/Resources/ffmpeg` (e.g. via `brew install ffmpeg && cp "$(which ffmpeg)" macOS/Resources/ffmpeg`), and Python 3.12 with [`Engine/requirements-engine.txt`](Engine/requirements-engine.txt) dependencies.
 
 ```bash
 cd macOS

@@ -1,25 +1,27 @@
 ========================================================================
                           WHISPER STUDIO
-                Studio Edition (v3.0.6) — Windows Edition
+                Studio Edition (v3.1.0) — Windows Edition
     Trascrizione Audio & Video Locale con Intelligenza Artificiale
 ========================================================================
 
 COS'È:
-Un'applicazione professionale autonoma, portatile e completamente privata per
+Un'applicazione professionale autonoma e completamente privata per
 trascrivere qualsiasi file audio o video in formato Testo (.txt) o Word (.docx).
 Dotata di una splendida interfaccia grafica moderna (PyQt6) allineata alla
-versione macOS (v3.0.6), non richiede account, non ha limiti di durata ed è
+versione macOS (v3.1.0), non richiede account, non ha limiti di durata ed è
 ottimizzata sia per schede video dedicate NVIDIA GeForce RTX / GTX (CUDA) sia
 per processori multithread Intel e AMD.
 
 ------------------------------------------------------------------------
 COME AVVIARE IL PROGRAMMA:
 ------------------------------------------------------------------------
-Per gli utenti dell'eseguibile standalone portatile:
-▶ Fai doppio clic su WhisperStudio.exe
+Per gli utenti dell'installer ufficiale (Setup.exe):
+▶ Esegui WhisperStudio-v3.1.0-Windows-Setup.exe, scegli la cartella
+  dell'app e la cartella dei modelli AI (default %LOCALAPPDATA%\WhisperStudio\models),
+  quindi avvia Whisper Studio dal menu Start o dal Desktop.
 
 Per gli sviluppatori / esecuzione da codice sorgente Python:
-▶ python whisper_studio.py
+▶ python src/whisper_studio.py
 
 Non occorrono file batch né configurazioni complesse.
 Il Drag & Drop dei file multimediali da Esplora Risorse funziona sempre e fluidamente.

@@ -53,8 +53,8 @@ if [[ -f "$DEST_APP/Contents/Resources/WhisperEngine/ffmpeg" ]]; then
 fi
 
 for res in AppIcon.icns wispr.png app_icon_black.png; do
-    if [[ -f "$MACOS_DIR/$res" ]]; then
-        cp "$MACOS_DIR/$res" "$DEST_APP/Contents/Resources/$res"
+    if [[ -f "$MACOS_DIR/Resources/$res" ]]; then
+        cp "$MACOS_DIR/Resources/$res" "$DEST_APP/Contents/Resources/$res"
     fi
 done
 

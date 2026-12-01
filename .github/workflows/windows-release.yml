@@ -1,4 +1,4 @@
-name: Windows Portable Release Build
+name: Windows Installer Release Build
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-windows:
-    name: Build Windows x64 Portable
+    name: Build Windows x64 Setup.exe (Nuitka + Inno Setup)
     runs-on: windows-latest
 
     steps:
@@ -24,38 +24,43 @@ jobs:
           python-version: '3.12'
           architecture: 'x64'
 
+      - name: Resolve release version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.ref }}" -like "refs/tags/v*") {
+            $v = "${{ github.ref_name }}".TrimStart('v')
+          } else {
+            $line = Select-String -Path "Windows/src/whisper_studio.py" -Pattern '^APP_VERSION\s*=\s*"([^"]+)"' | Select-Object -First 1
+            $v = $line.Matches.Groups[1].Value
+          }
+          echo "version=$v" >> $env:GITHUB_OUTPUT
+          echo "Building Whisper Studio v$v"
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r Windows/requirements.txt
 
-      - name: Compile WhisperStudio with PyInstaller
-        working-directory: Windows
-        run: |
-          python -m py_compile whisper_studio.py
-          pyinstaller --noconfirm --clean WhisperStudio.spec
-
-      - name: Assemble portable package
+      - name: Compile WhisperStudio with Nuitka (MSVC)
         shell: pwsh
         run: |
-          $stage = "release-stage/WhisperStudio-Windows"
-          New-Item -ItemType Directory -Path $stage -Force | Out-Null
-          Copy-Item "Windows/dist/WhisperStudio/WhisperStudio.exe" "$stage/" -Force
-          Copy-Item "Windows/dist/WhisperStudio/_internal" "$stage/_internal" -Recurse -Force
-          Copy-Item "Windows/README.md", "Windows/README.it.md", "Windows/ISTRUZIONI.txt", "Windows/INSTRUCTIONS.txt", "LICENSE" "$stage/" -Force
+          ./Windows/scripts/build_nuitka.ps1 -Compiler msvc -Version "${{ steps.ver.outputs.version }}"
 
-          New-Item -ItemType Directory -Path "artifacts" -Force | Out-Null
-          Compress-Archive -Path "$stage/*" -DestinationPath "artifacts/WhisperStudio-Windows-x64.zip" -CompressionLevel Optimal
+      - name: Build Setup.exe with Inno Setup
+        shell: pwsh
+        run: |
+          ./Windows/scripts/build_inno.ps1 -Version "${{ steps.ver.outputs.version }}"
 
-      - name: Upload portable artifact
+      - name: Upload Setup.exe artifact
         uses: actions/upload-artifact@v4
         with:
-          name: WhisperStudio-Windows-x64
-          path: artifacts/WhisperStudio-Windows-x64.zip
+          name: WhisperStudio-Windows-Setup
+          path: Windows/dist/WhisperStudio-v*-Windows-Setup.exe
           retention-days: 30
 
-      - name: Attach ZIP to GitHub Release
+      - name: Attach Setup.exe to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: artifacts/WhisperStudio-Windows-x64.zip
+          files: Windows/dist/WhisperStudio-v*-Windows-Setup.exe

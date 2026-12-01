@@ -1,25 +1,27 @@
 ========================================================================
                           WHISPER STUDIO
-                Studio Edition (v3.0.6) — Windows Edition
+                Studio Edition (v3.1.0) — Windows Edition
             Local AI-Powered Audio & Video Transcription Studio
 ========================================================================
 
 ABOUT:
-A native, standalone, portable, and completely private Windows application 
+A native, standalone, and completely private Windows application
 to transcribe any audio or video file into Plain Text (.txt) or Word (.docx).
 Featuring a modern dark PyQt6 graphical interface aligned with the macOS Edition 
-(v3.0.6), Whisper Studio requires no account, enforces no duration limits, 
+(v3.1.0), Whisper Studio requires no account, enforces no duration limits, 
 and is heavily optimized for dedicated NVIDIA GeForce RTX / GTX (CUDA) graphics 
 cards as well as multithreaded Intel and AMD processors.
 
 ------------------------------------------------------------------------
 HOW TO LAUNCH:
 ------------------------------------------------------------------------
-For users of the standalone portable package:
-▶ Double-click WhisperStudio.exe
+For users of the official installer (Setup.exe):
+▶ Run WhisperStudio-v3.1.0-Windows-Setup.exe, choose the app folder and
+  the AI models folder (default %LOCALAPPDATA%\WhisperStudio\models),
+  then launch Whisper Studio from Start Menu or Desktop.
 
 For developers / running from Python source code:
-▶ python whisper_studio.py
+▶ python src/whisper_studio.py
 
 No batch files, registry edits, or complex setup needed.
 Drag & drop from Windows Explorer is supported natively and fluidly.

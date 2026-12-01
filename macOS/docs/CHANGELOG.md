@@ -1,5 +1,18 @@
 # Whisper MacOS — Registro Modifiche & Changelog
 
+## [3.1.0] — In lavorazione (WIP)
+### Aggiunto
+- **Segnalazione Problemi & Supporto (`Aiuto ➔ Segnala un problema su GitHub…`)**: Aggiunta voce dedicata nel menu Aiuto (`WhisperStudioApp.swift` / `Strings.swift` IT & EN) che apre `github.com/Ritolino/WhisperStudio/issues`, e nuova sezione in [`HelpGuideView.swift`](../App/Sources/Views/HelpGuideView.swift) con indicazione di allegare i log in `~/Library/Logs/WhisperStudio/`.
+
+### Modificato
+- **Allineamento Versione a `3.1.0` & Riorganizzazione `macOS/Resources/`**: Aggiornata versione in `EngineProtocol.swift`, `Info.plist`, `Strings.swift`, `HelpGuideView.swift` e `whisper_engine.py`; verificati i percorsi di build spostati in `macOS/Resources/` (`AppIcon.icns`, `wispr.png`, `app_icon_black.png`, `ffmpeg`).
+- **Telemetria Download Modello Allineata a Windows** ([`whisper_engine.py`](../Engine/whisper_engine.py#L342-L351)): Formattata la riga di stato sopra la progress bar con icone e separatori netti (`⬇️ Download modello: 38%  |  ⚡ 95.2 MB/s  |  💾 1181 / 3091 MB`).
+- **Pulizia Menu Bar macOS** ([`WhisperStudioApp.swift`](../App/Sources/WhisperStudioApp.swift#L23-L66)):
+  - Rimosso il menu di sistema superfluo **Vista** (`View`), mantenendo **Finestra** (identificato sia per titolo che tramite `NSApp.windowsMenu`) subito prima di **Aiuto** per una barra finale `Whisper Studio | File | Lingua | Impostazioni | Finestra | Aiuto`.
+  - Eseguita la pulizia in [`pruneUnwantedStandardMenus()`](../App/Sources/WhisperStudioApp.swift#L41-L62) anche su `applicationDidBecomeActive` oltre che al lancio e al cambio lingua.
+
+---
+
 ## [3.0.5] — Novembre 2026 (Native SwiftUI + MLX Helper Architecture)
 ### Riscrittura Architetturale Completa
 - **Interfaccia Nativa Swift 6 (`SwiftUI` + `AppKit`) per macOS 26.0 Tahoe (`arm64`)**:

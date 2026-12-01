@@ -8,7 +8,7 @@ macos_dir = spec_dir.parent
 
 datas = []
 binaries = [
-    (str(macos_dir / 'ffmpeg'), '.'),
+    (str(macos_dir / 'Resources' / 'ffmpeg'), '.'),
 ]
 hiddenimports = []
 

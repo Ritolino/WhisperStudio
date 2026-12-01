@@ -1,10 +1,10 @@
-# Whisper MacOS — Architettura & Funzionamento Tecnico (v3.0.5)
+# Whisper MacOS — Architettura & Funzionamento Tecnico (v3.1.0)
 
 ## 1. Stack Tecnologico
 - **Target Piattaforma:** macOS 26.0 Tahoe o successivo, Apple Silicon (`arm64`).
 - **GUI Nativa (`macOS/App/`):** Swift 6 (`SwiftUI` + `AppKit`), compilata via Swift Package Manager con tema grigio zinco fisso ([`AppTheme.swift`](../App/Sources/Theme/AppTheme.swift)), finestra singola (`Window`) con menu bar essenziale, `@Observable`, `UserDefaults` (`AppPreferences`), `URLSession` (`UpdateCheckerService`), `UNUserNotificationCenter` (`NotificationService`) e `NSTouchBar` nativo (`TouchBarController`).
 - **Motore Neurale Isolato (`macOS/Engine/`):** Processo headless Python 3 (`whisper_engine.py`) con Apple MLX (`mlx-whisper`), inferenza diretta su GPU Metal e memoria unificata.
-- **Decoding Multimediale:** Binario FFmpeg `arm64` incluso nel bundle con caricamento streaming in memoria + opzioni CLI `--probe` (durata media) e `--check-cache` (verifica cache locale Hugging Face).
+- **Decoding Multimediale:** Binario FFmpeg `arm64` (`macOS/Resources/ffmpeg`) incluso nel bundle con caricamento streaming in memoria + opzioni CLI `--probe` (durata media) e `--check-cache` (verifica cache locale Hugging Face).
 - **Packaging & Firma (`macOS/Scripts/`):** Script `build_and_install_app.sh` che compila `WhisperEngine` (`--onedir` PyInstaller, senza Qt/Tk) dentro `Contents/Resources/WhisperEngine/`, compila `WhisperStudio` (`arm64` release), firma inside-out tutti i binari e installa `/Applications/Whisper Studio.app`.
 
 ## 2. Flusso di Elaborazione & IPC JSON Lines

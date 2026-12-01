@@ -1,13 +1,18 @@
 # Whisper Windows — Registro Modifiche & Changelog
 
-## [3.0.6] — In lavorazione (WIP)
+## [3.1.0] — In lavorazione (WIP)
 ### Aggiunto
-- **Metadati Windows PE (`VersionInfo`)**: Aggiunto `Windows/version_info.txt` (collegato in `WhisperStudio.spec`) con `ProductName`, `FileDescription`, `CompanyName` (`Ritolino`), `FileVersion` e `OriginalFilename`.
-- **Pipeline Release Windows (`.github/workflows/windows-release.yml`)**: Aggiunto workflow GitHub Actions per compilazione Windows x64 portatile e allegato automatico su GitHub Releases.
+- **Compilazione Nuitka (`--standalone`) & Metadati Windows PE (`VersionInfo`)**: Sostituito PyInstaller con **Nuitka** (`Windows/scripts/build_nuitka.ps1`) con metadati PE completi (`ProductName: Whisper Studio`, `CompanyName: Ritolino`, `FileVersion: 3.1.0.0`, Zero-PII) e raccolta deduplicata delle DLL CUDA 12 / cuDNN 9.
+- **Installer Ufficiale `Setup.exe` (Inno Setup 6)**: Introdotto `Windows/installer/WhisperStudio.iss` (`WhisperStudio-v3.1.0-Windows-Setup.exe`) al posto del pacchetto portable, con scelta libera della cartella di installazione e pagina dedicata per scegliere la **Cartella Modelli AI** (default `%LOCALAPPDATA%\WhisperStudio\models`) e disinstallazione 100% pulita (app, chiavi `HKCU`, log e modelli).
+- **Scelta Cartella Modelli AI In-App & Migrazione Trasparente**: Aggiunta in *Impostazioni → Cartella modelli AI…* la possibilità di cambiare disco/cartella dei modelli in qualsiasi momento e aggiunta la migrazione automatica di eventuali modelli preesistenti in `BASE_DIR\models`.
+- **Riorganizzazione Struttura `Windows/`**: Allineata la cartella al layout modulare (`src/`, `resources/`, `scripts/`, `installer/`, `docs/`).
+- **Pipeline Release Windows (`.github/workflows/windows-release.yml`)**: Workflow GitHub Actions automatizzato con Nuitka (MSVC) + Inno Setup (`iscc`) e allegato automatico di `Setup.exe` su GitHub Releases.
 - **Checklist Gratuita Whitelisting AV**: Aggiunto `Windows/docs/RELEASE_AV_CHECKLIST.md` con la procedura operativa gratuita per VirusTotal, Kaspersky OpenTIP e Microsoft WDSI.
 
 ### Migliorato
-- **Caricamento DLL CUDA senza `ctypes.CDLL` (`_preload_cuda_libraries`)**: Rimossa la chiamata manuale `ctypes.CDLL` all'avvio su `cublasLt64_12.dll` e `cublas64_12.dll`; le directory vengono registrate tramite `os.add_dll_directory` (con handle persistenti in `_DLL_DIR_HANDLES`) e `PATH`, riducendo i falsi positivi euristici AV e mantenendo intatta la portabilità (`BASE_DIR/models`).
+- **Telemetria Download Modello con Icone & Separatori Chiari**: Riformattata la riga di stato sopra la progress bar durante il download dei modelli (`⬇️ Download modello: 38%  |  ⚡ 95.2 MB/s  |  💾 1181 / 3091 MB`) per distinguere a colpo d'occhio avanzamento, velocità di rete e MB scaricati/totali.
+- **Caricamento DLL CUDA senza `ctypes.CDLL` (`_preload_cuda_libraries`)**: Rimossa la chiamata manuale `ctypes.CDLL` all'avvio su `cublasLt64_12.dll` e `cublas64_12.dll`; le directory vengono registrate tramite `os.add_dll_directory` (con handle persistenti in `_DLL_DIR_HANDLES`) e `PATH`, riducendo i falsi positivi euristici AV.
+- **Updater GitHub (`select_platform_asset_url`)**: Priorità agli asset `.exe` (`Setup.exe`) su Windows.
 
 ## [3.0.5] — Novembre 2026
 ### Modificato

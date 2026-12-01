@@ -1,39 +1,45 @@
-# OS & Editor
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-
-# Python & PyInstaller build artifacts
-__pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
-.venv/
-venv/
-build/
-dist/
-build_engine/
-dist_engine/
-.build/
-macOS/App/.build/
-xcuserdata/
-
-# Compiled binaries & platform distribution packages (published via GitHub Releases)
+# Compiled Binaries & Bundles (uploaded to GitHub Releases only)
 *.app/
 *.dmg
 *.exe
 *.msi
-_internal/
 *.zip
-macOS/ffmpeg
-Windows/models/
+_internal/
+build/
+dist/
+build_engine/
+dist_engine/
+*.dist/
+*.build/
+*.onefile-build/
+Output/
+artifacts/
 
-# Local AI / dev coordination & paused platform
+# Python Environments & Bytecode
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Swift / macOS Build Artifacts
+.build/
+.swiftpm/
+*.dSYM/
+
+# OS & Editor Metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+*.log
+
+# Local AI Coordination & Private Notes (not for GitHub)
 AGENTS.md
 IMPLEMENTAZIONI.md
 BENCHMARK_MODELLI_ASR.md
-Macos.md
-Radicale_*.md
-Whisper Android/
-macOS/Screen/
+
+# Local Models Cache
+models/

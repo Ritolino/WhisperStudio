@@ -17,7 +17,7 @@ struct HelpGuideView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if lang == .it {
                         guideSection(
-                            title: "Whisper Studio 3.0 — Architettura Nativa SwiftUI + MLX",
+                            title: "Whisper Studio 3.1 — Architettura Nativa SwiftUI + MLX",
                             color: .indigo,
                             items: [
                                 "Interfaccia nativa macOS Tahoe (SwiftUI + AppKit) con motore di trascrizione MLX isolato in un processo helper dedicato.",
@@ -41,9 +41,16 @@ struct HelpGuideView: View {
                                 "Salvataggio sicuro: se esistono già file con lo stesso nome, aggiunge (2), (3) senza sovrascriverli."
                             ]
                         )
+                        guideSection(
+                            title: "Supporto & Segnalazione Problemi",
+                            color: AppTheme.amber,
+                            items: [
+                                "In caso di bug o crash, allega i file di log presenti in ~/Library/Logs/WhisperStudio/ aprendo una segnalazione su github.com/Ritolino/WhisperStudio/issues (accessibile anche da Aiuto ➔ Segnala un problema su GitHub…)."
+                            ]
+                        )
                     } else {
                         guideSection(
-                            title: "Whisper Studio 3.0 — Native SwiftUI + MLX Architecture",
+                            title: "Whisper Studio 3.1 — Native SwiftUI + MLX Architecture",
                             color: .indigo,
                             items: [
                                 "Native macOS Tahoe UI (SwiftUI + AppKit) paired with an isolated Python/MLX helper process.",
@@ -65,6 +72,13 @@ struct HelpGuideView: View {
                             items: [
                                 "Configure destination from Settings ➔ Save transcriptions to (Next to original file, Custom folder, or Ask every time).",
                                 "Safe saving: if files with the same name already exist, (2), (3) are appended automatically without overwriting."
+                            ]
+                        )
+                        guideSection(
+                            title: "Support & Bug Reports",
+                            color: AppTheme.amber,
+                            items: [
+                                "If you encounter a bug or crash, please attach the logs from ~/Library/Logs/WhisperStudio/ when opening an issue at github.com/Ritolino/WhisperStudio/issues (also available via Help ➔ Report an Issue on GitHub…)."
                             ]
                         )
                     }

@@ -5,18 +5,24 @@ For full low-level engineering notes and bug reports, see [`macOS/docs/CHANGELOG
 
 ---
 
-## [3.0.6] — Unreleased (WIP)
+## [3.1.0] — Unreleased (WIP)
 
 ### Changed
 - **Privacy & Copyright Alignment (`LICENSE`, `README*.md`):** Aligned all copyright and author references to `Ritolino` (`@Ritolino`).
+- **Repository Reorganization (`macOS/`, `Windows/`):** Standardized folder layout (`Windows/src/`, `Windows/resources/`, `Windows/scripts/`, `Windows/installer/`, `macOS/Resources/`).
+
+### macOS Edition
+- **Model Download Telemetry & Issue Reporting (`Help ➔ Report an Issue on GitHub…`):** Aligned download status telemetry with Windows (`⬇️ Downloading model: 38%  |  ⚡ 95.2 MB/s  |  💾 1181 / 3091 MB`), added a GitHub Issues shortcut under `Help` plus log guidance (`~/Library/Logs/WhisperStudio/`) in the user guide, and pruned the redundant `View` menu while keeping `Window` right before `Help`.
+- **Resource Layout Alignment (`macOS/Resources/`):** Verified build & inside-out signing with `AppIcon.icns`, `wispr.png`, `app_icon_black.png`, and `ffmpeg` moved under `macOS/Resources/`.
 
 ### Windows Edition
-- **Windows PE `VersionInfo` Metadata (`Windows/version_info.txt`, `Windows/WhisperStudio.spec`):** Embedded complete Windows PE version metadata (`ProductName: Whisper Studio`, `CompanyName: Ritolino`, `FileVersion: 3.0.6.0`, zero PII) into `WhisperStudio.exe`.
-- **CUDA DLL Resolution without `ctypes.CDLL` (`_preload_cuda_libraries`):** Removed manual startup `ctypes.CDLL` calls for `cublasLt64_12.dll` and `cublas64_12.dll`, using persistent `os.add_dll_directory` handles (`_DLL_DIR_HANDLES`) + `PATH` while keeping the app 100% portable (`BASE_DIR/models`).
-- **Automated Windows Build Workflow & AV Whitelisting Checklist (`.github/workflows/windows-release.yml`, `Windows/docs/RELEASE_AV_CHECKLIST.md`):** Added GitHub Actions workflow for portable Windows x64 builds and documented the free post-release AV whitelisting checklist (VirusTotal, Kaspersky OpenTIP, Microsoft WDSI).
+- **Nuitka Native C Compilation (`--standalone`) & PE `VersionInfo` Metadata:** Migrated from PyInstaller (`runw.exe`) to **Nuitka** C compilation (`WhisperStudio.exe`) with full PE version metadata (`ProductName: Whisper Studio`, `CompanyName: Ritolino`, `FileVersion: 3.1.0.0`, zero PII).
+- **Dedicated Installer (`Setup.exe` via Inno Setup) & Clean Uninstall:** Replaced the legacy portable `.zip` with an Inno Setup installer (`WhisperStudio-v3.1.0-Windows-Setup.exe`) allowing users to choose both the application install folder and the AI models folder (default `%LOCALAPPDATA%\WhisperStudio\models`, also configurable in-app under *Settings → AI models folder…*, with transparent migration of legacy `models\` folders and 100% clean uninstall).
+- **CUDA DLL Resolution without `ctypes.CDLL` (`_preload_cuda_libraries`):** Removed manual startup `ctypes.CDLL` calls for `cublasLt64_12.dll` and `cublas64_12.dll`, using persistent `os.add_dll_directory` handles (`_DLL_DIR_HANDLES`) + `PATH`.
+- **Automated Windows Build Workflow & AV Whitelisting Checklist (`.github/workflows/windows-release.yml`, `Windows/docs/RELEASE_AV_CHECKLIST.md`):** Automated Nuitka (MSVC) + Inno Setup builds on GitHub Actions and documented the free post-release AV whitelisting checklist (VirusTotal, Kaspersky OpenTIP, Microsoft WDSI).
 
 ### Post-Release Action (GitHub)
-- After publishing the clean `v3.0.6` `.zip` archives for macOS and Windows, delete the legacy GitHub Releases / `.zip` assets (`v2.7.0`–`v3.0.5`) so only clean releases without personal data remain online.
+- After publishing the clean `v3.1.0` packages for macOS and Windows, delete the legacy GitHub Releases / `.zip` assets (`v2.7.0`–`v3.0.5`) so only clean releases without personal data remain online.
 
 ---
 
@@ -35,6 +41,10 @@ For full low-level engineering notes and bug reports, see [`macOS/docs/CHANGELOG
 - **Isolated `WhisperEngine` Helper (Python 3.12.16 `arm64`, `stdin`/`stdout` JSON Lines)**: Extracted Apple MLX inference into a headless `--onedir` helper (`Contents/Resources/WhisperEngine/`) using `mlx 0.32.4`, `mlx-whisper 0.4.3`, and `huggingface_hub 2.4.0`, with `--probe`, `--check-cache`, `download_model`, `_AbortableTqdm`, `multiprocessing.freeze_support()`, persistent logs in `~/Library/Logs/WhisperStudio/engine.log`, atomic `.txt`/`.docx` writes, and real `SIGSTOP`/`SIGCONT` pause with exact ETA pause subtraction.
 - **24 GB Automatic Mode Threshold & Formula A RAM Meter**: Raised the Automatic Mode threshold for **Large-v3 Standard** to `≥ 24 GB` unified RAM (defaulting 8 GB and 16 GB Macs to **Large-v3 Turbo**, while keeping `Large-v3` available in Manual Mode) paired with Activity Monitor Formula A Memory Pressure telemetry (`SystemMemoryService`).
 - **Build & Inside-Out Signing Pipeline**: Added `macOS/Scripts/build_and_install_app.sh` to build `WhisperEngine` + SwiftPM `arm64` release, codesign inside-out, and install directly to `/Applications/Whisper Studio.app`.
+
+### macOS Edition
+- **Model Download Telemetry & Issue Reporting (`Help ➔ Report an Issue on GitHub…`):** Aligned download status telemetry with Windows (`⬇️ Downloading model: 38%  |  ⚡ 95.2 MB/s  |  💾 1181 / 3091 MB`), added a GitHub Issues shortcut under `Help` plus log guidance (`~/Library/Logs/WhisperStudio/`) in the user guide, and pruned the redundant `View` menu while keeping `Window` right before `Help`.
+- **Resource Layout Alignment (`macOS/Resources/`):** Verified build & inside-out signing with `AppIcon.icns`, `wispr.png`, `app_icon_black.png`, and `ffmpeg` moved under `macOS/Resources/`.
 
 ### Windows Edition
 - **Executable & Build Alignment (`WhisperStudio.exe`, Python 3.12 64-bit, CUDA 12 / cuDNN 9)**: Renamed standalone binary and PyInstaller spec from `WhisperPortable` to `WhisperStudio` and rebuilt in an isolated Python 3.12.10 `x64` environment (`PyQt6 6.12.1`, `faster-whisper 1.2.1`, `ctranslate2 4.9.0`, `nvidia-cublas-cu12`, `nvidia-cuda-nvrtc-cu12`, `nvidia-cudnn-cu12`).

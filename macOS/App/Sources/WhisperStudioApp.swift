@@ -31,7 +31,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 state.touchBarController = tb
                 tb.attach(to: win)
             }
+            try? await Task.sleep(for: .milliseconds(500))
+            pruneUnwantedStandardMenus()
         }
+    }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        pruneUnwantedStandardMenus()
     }
 
     func pruneUnwantedStandardMenus() {
@@ -42,13 +48,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             S.text("menu_language", lang: .en),
             S.text("menu_settings", lang: .it),
             S.text("menu_settings", lang: .en),
+            "Finestra",
+            "Window",
             "Aiuto",
             "Help"
         ]
-        // Keep index 0 (Application menu) and our explicit top-level menus only
+        // Keep index 0 (Application menu), our explicit menus, Window (right before Help), and Help
         for idx in stride(from: mainMenu.items.count - 1, through: 1, by: -1) {
-            let title = mainMenu.items[idx].title
-            if !allowedTitles.contains(title) {
+            let item = mainMenu.items[idx]
+            let isWindowsMenu = (NSApp.windowsMenu != nil && item.submenu === NSApp.windowsMenu)
+            let isHelpMenu = (NSApp.helpMenu != nil && item.submenu === NSApp.helpMenu)
+            if !allowedTitles.contains(item.title) && !isWindowsMenu && !isHelpMenu {
                 mainMenu.removeItem(at: idx)
             }
         }
@@ -170,6 +180,12 @@ struct WhisperStudioApp: App {
 
                 Button(S.text("menu_logs", lang: lang)) {
                     state.showLogsSheet = true
+                }
+
+                Button(S.text("menu_report_issue", lang: lang)) {
+                    if let url = URL(string: "https://github.com/\(AppConstants.githubRepo)/issues") {
+                        NSWorkspace.shared.open(url)
+                    }
                 }
 
                 Divider()
