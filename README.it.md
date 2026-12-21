@@ -57,8 +57,7 @@ Un'applicazione desktop nativa, **privacy-first e con esecuzione 100% locale** p
 
 ## 🆕 Novità della v3.1.1
 
-- **Hardening Build Zero-PII & `SHA256SUMS.txt`**: Aggiunti `-debug-prefix-map` / `-file-prefix-map`, `strip -x` e verifica post-build `/Users/` su macOS, oltre alla generazione e pubblicazione dei checksum `SHA256SUMS.txt` per entrambi i pacchetti macOS e Windows.
-- **Telemetria Download Modelli Unificata (`⬇️ / ⚡ / 💾`)**: Allineata la riga di stato del download su Windows con macOS (`⬇️ Download modello: 38%  |  ⚡ 95.2 MB/s  |  💾 1181 / 3091 MB`).
+- **Build Riproducibili & `SHA256SUMS.txt`**: Aggiunti `-debug-prefix-map` / `-file-prefix-map` e `strip -x` prima di `codesign` su macOS, oltre alla generazione e pubblicazione dei checksum `SHA256SUMS.txt` per entrambi i pacchetti macOS e Windows.
 - **Consolidamento Documentazione Snella**: Unificati i changelog di piattaforma nell'unico `CHANGELOG.md` di root e riorganizzata la documentazione tecnica in `ARCHITECTURE.md` e `DECISIONS_AND_BUGS.md`.
 
 *Per la cronologia completa e le note ingegneristiche consulta [`CHANGELOG.md`](CHANGELOG.md), [`macOS/docs/DECISIONS_AND_BUGS.md`](macOS/docs/DECISIONS_AND_BUGS.md) e [`Windows/docs/DECISIONS_AND_BUGS.md`](Windows/docs/DECISIONS_AND_BUGS.md).*

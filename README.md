@@ -57,8 +57,7 @@ A **privacy-first, 100% locally executing** native audio and video transcription
 
 ## 🆕 What's New in v3.1.1
 
-- **Zero-PII Build Hardening & `SHA256SUMS.txt`**: Added Swift `-debug-prefix-map` / `-file-prefix-map`, `strip -x`, and post-build `/Users/` verification on macOS plus `SHA256SUMS.txt` checksum generation and upload for both macOS and Windows release packages.
-- **Unified Model Download Telemetry (`⬇️ / ⚡ / 💾`)**: Aligned Windows download status line formatting with macOS (`⬇️ Downloading model: 38%  |  ⚡ 95.2 MB/s  |  💾 1181 / 3091 MB`).
+- **Reproducible Builds & `SHA256SUMS.txt`**: Added Swift `-debug-prefix-map` / `-file-prefix-map` and `strip -x` before `codesign` on macOS, plus `SHA256SUMS.txt` checksum generation and upload for both macOS and Windows release packages.
 - **Lean Documentation Consolidation**: Unified per-platform changelogs into the single root `CHANGELOG.md` and consolidated engineering docs into `ARCHITECTURE.md` and `DECISIONS_AND_BUGS.md`.
 
 *For the full release history and engineering notes, see [`CHANGELOG.md`](CHANGELOG.md), [`macOS/docs/DECISIONS_AND_BUGS.md`](macOS/docs/DECISIONS_AND_BUGS.md), and [`Windows/docs/DECISIONS_AND_BUGS.md`](Windows/docs/DECISIONS_AND_BUGS.md).*
