@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "3.1.0"
+    [string]$Version = "3.1.1"
 )
 
 $ErrorActionPreference = "Stop"
@@ -37,3 +37,9 @@ if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
 $SetupExe = Join-Path $OutDir "WhisperStudio-v$Version-Windows-Setup.exe"
 if (-not (Test-Path $SetupExe)) { throw "Expected Setup.exe not found at $SetupExe" }
 Write-Host "Installer created: $SetupExe"
+
+$Hash = (Get-FileHash -Path $SetupExe -Algorithm SHA256).Hash.ToLowerInvariant()
+$FileName = Split-Path -Leaf $SetupExe
+$ShaPath = Join-Path $OutDir "SHA256SUMS.txt"
+Set-Content -Path $ShaPath -Value "$Hash  $FileName" -Encoding UTF8
+Write-Host "SHA-256 written to: $ShaPath ($Hash)"

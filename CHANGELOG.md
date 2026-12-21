@@ -1,7 +1,19 @@
 # Changelog
 
 All notable cross-platform changes to **Whisper Studio** are documented in this file.  
-For full low-level engineering notes and bug reports, see [`macOS/docs/CHANGELOG.md`](macOS/docs/CHANGELOG.md) and [`Windows/docs/CHANGELOG.md`](Windows/docs/CHANGELOG.md).
+For architectural notes, decisions, and bug history, see [`macOS/docs/DECISIONS_AND_BUGS.md`](macOS/docs/DECISIONS_AND_BUGS.md) and [`Windows/docs/DECISIONS_AND_BUGS.md`](Windows/docs/DECISIONS_AND_BUGS.md).
+
+---
+
+## [3.1.1] — Unreleased (WIP)
+
+### Changed
+- **Windows Version Bump (`3.1.1`) & Download Telemetry Format:** Updated Windows app version, PE `VersionInfo`, Inno Setup defaults, and UI labels to `3.1.1`, and formatted the model download status bar line with clear icons and separators (`⬇️ Downloading model: 38%  |  ⚡ 95.2 MB/s  |  💾 1181 / 3091 MB`).
+- **Zero-PII Build Hardening & Checksums (`macOS/Scripts/build_and_install_app.sh`, `Windows/scripts/build_inno.ps1`, `.github/workflows/windows-release.yml`):**
+  - Added Swift `-debug-prefix-map` / `-file-prefix-map`, `strip -x` before `codesign`, and post-build `/Users/` verification in `macOS/Scripts/build_and_install_app.sh`.
+  - Added `SHA256SUMS.txt` generation and release upload for Windows (`build_inno.ps1`, `windows-release.yml`) and verified local Windows build binaries are free of personal paths (CI `runneradmin` only).
+  - **Release Action Required (Before Closing Next Release):** rebuild both macOS and Windows release binaries under the updated Zero-PII skill rules. Only **after** publishing the new clean `latest` release, remove the legacy binary assets from `v3.1.0` (especially `Whisper-Studio-v3.1.0-macOS.zip`) and update the release notes to: `Legacy binary assets removed — download the [latest release](https://github.com/Ritolino/WhisperStudio/releases/latest).`
+- **Documentation Consolidation (`macOS/docs/`, `Windows/docs/`, `CHANGELOG.md`, `README*.md`):** Unified per-platform changelogs into the single root `CHANGELOG.md` and consolidated platform engineering docs into `ARCHITECTURE.md` and `DECISIONS_AND_BUGS.md` (keeping `Windows/docs/RELEASE_AV_CHECKLIST.md`), updating all `README*.md` links accordingly.
 
 ---
 

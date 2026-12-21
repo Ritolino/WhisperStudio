@@ -3,7 +3,7 @@
 """
 ========================================================================
                           WHISPER STUDIO
-                Studio Edition (v3.1.0) — Windows Edition
+                Studio Edition (v3.1.1) — Windows Edition
     Offline Audio & Video Transcription with NVIDIA CUDA & Intel/AMD CPU
 ========================================================================
 """
@@ -25,7 +25,7 @@ import logging
 import urllib.request
 from pathlib import Path
 
-APP_VERSION = "3.1.0"
+APP_VERSION = "3.1.1"
 GITHUB_REPO = "Ritolino/WhisperStudio"
 
 # Set resilient timeouts for Hugging Face Hub downloads and network requests
@@ -37,7 +37,7 @@ multiprocessing.freeze_support()
 
 # Explicit Windows AppUserModelID for taskbar branding and icon association
 try:
-    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("WhisperStudio.WindowsEdition.3.1.0")
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("WhisperStudio.WindowsEdition.3.1.1")
 except Exception:
     pass
 
@@ -627,8 +627,8 @@ def detect_system_language() -> str:
 # ==============================================================================
 STRINGS = {
     "it": {
-        "win_title": "Whisper Studio v3.1.0",
-        "sub_edition": "Versione 3.1.0 • PyQt6",
+        "win_title": "Whisper Studio v3.1.1",
+        "sub_edition": "Versione 3.1.1 • PyQt6",
         "hw_label_cuda": "NVIDIA CUDA • GPU Accelerata",
         "hw_label_cpu": "Intel / AMD • CPU Multithread",
         "mem_vram_label": "VRAM: {used:.1f} / {total:.0f} GB",
@@ -719,7 +719,7 @@ STRINGS = {
         "menu_open_logs": "Apri Cartella Log",
         "menu_report_issue": "Segnala un problema su GitHub…",
         "menu_about": "Informazioni su Whisper Studio",
-        "help_title": "Guida & Istruzioni — Whisper Studio v3.1.0 (Windows)",
+        "help_title": "Guida & Istruzioni — Whisper Studio v3.1.1 (Windows)",
         "help_close": "Chiudi",
         "update_dlg_title": "Aggiornamento Disponibile — Whisper Studio",
         "update_available_header": "È disponibile una nuova versione!",
@@ -740,14 +740,14 @@ STRINGS = {
         "finished_msg": "✨ Trascrizione completata: {count} file elaborati con successo • Memoria liberata.",
         "cancelled_msg": "Operazione interrotta • Memoria RAM e VRAM liberate.",
         "about_title": "Informazioni — Whisper Studio",
-        "about_text": "<b>Whisper Studio — Edizione Windows v3.1.0</b><br><br>"
+        "about_text": "<b>Whisper Studio — Edizione Windows v3.1.1</b><br><br>"
                       "Sviluppato con interfaccia grafica moderna PyQt6 e motore Faster-Whisper.<br>"
                       "Ottimizzato per GPU NVIDIA (CUDA) e CPU Intel/AMD.<br><br>"
                       "<i>100% Offline • Riservatezza Totale • Nessun dato inviato online.</i>"
     },
     "en": {
-        "win_title": "Whisper Studio v3.1.0",
-        "sub_edition": "Version 3.1.0 • PyQt6",
+        "win_title": "Whisper Studio v3.1.1",
+        "sub_edition": "Version 3.1.1 • PyQt6",
         "hw_label_cuda": "NVIDIA CUDA • GPU Accelerated",
         "hw_label_cpu": "Intel / AMD • CPU Multithread",
         "mem_vram_label": "VRAM: {used:.1f} / {total:.0f} GB",
@@ -838,7 +838,7 @@ STRINGS = {
         "menu_open_logs": "Open Log Folder",
         "menu_report_issue": "Report an Issue on GitHub…",
         "menu_about": "About Whisper Studio",
-        "help_title": "User Guide — Whisper Studio v3.1.0 (Windows)",
+        "help_title": "User Guide — Whisper Studio v3.1.1 (Windows)",
         "help_close": "Close",
         "update_dlg_title": "Update Available — Whisper Studio",
         "update_available_header": "A new version is available!",
@@ -859,7 +859,7 @@ STRINGS = {
         "finished_msg": "✨ Transcription completed: {count} files processed successfully • Memory reclaimed.",
         "cancelled_msg": "Operation cancelled • RAM and VRAM reclaimed.",
         "about_title": "About — Whisper Studio",
-        "about_text": "<b>Whisper Studio — Windows Edition v3.1.0</b><br><br>"
+        "about_text": "<b>Whisper Studio — Windows Edition v3.1.1</b><br><br>"
                       "Built with a sleek PyQt6 modern dark interface and the Faster-Whisper neural engine.<br>"
                       "Optimized for NVIDIA GPUs (CUDA) and Intel/AMD CPUs.<br><br>"
                       "<i>100% Offline • Zero Telemetry • Completely Private.</i>"
@@ -3367,7 +3367,7 @@ class HelpGuideDialog(QDialog):
     def _get_html_content(self) -> str:
         if self.lang == "it":
             return """
-            <h2 style='color: #ffffff; margin-bottom: 4px;'>Whisper Studio v3.1.0 — Guida & Istruzioni</h2>
+            <h2 style='color: #ffffff; margin-bottom: 4px;'>Whisper Studio v3.1.1 — Guida & Istruzioni</h2>
             <p style='color: #818cf8; font-weight: bold; margin-top: 0;'>Trascrizione Audio & Video Offline con NVIDIA CUDA & Intel/AMD CPU</p>
             <hr style='border: 0; border-top: 1px solid #27272a;'>
             
@@ -3401,7 +3401,7 @@ class HelpGuideDialog(QDialog):
             """
         else:
             return """
-            <h2 style='color: #ffffff; margin-bottom: 4px;'>Whisper Studio v3.1.0 — User Guide & Instructions</h2>
+            <h2 style='color: #ffffff; margin-bottom: 4px;'>Whisper Studio v3.1.1 — User Guide & Instructions</h2>
             <p style='color: #818cf8; font-weight: bold; margin-top: 0;'>Offline Audio & Video Transcription powered by NVIDIA CUDA & Intel/AMD CPU</p>
             <hr style='border: 0; border-top: 1px solid #27272a;'>
             

@@ -1,7 +1,7 @@
 param(
     [ValidateSet("mingw64", "msvc")]
     [string]$Compiler = "mingw64",
-    [string]$Version = "3.1.0",
+    [string]$Version = "3.1.1",
     [string]$PythonExe = ""
 )
 
