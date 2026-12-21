@@ -52,15 +52,19 @@ jobs:
         run: |
           ./Windows/scripts/build_inno.ps1 -Version "${{ steps.ver.outputs.version }}"
 
-      - name: Upload Setup.exe artifact
+      - name: Upload Setup.exe and SHA256SUMS artifacts
         uses: actions/upload-artifact@v4
         with:
           name: WhisperStudio-Windows-Setup
-          path: Windows/dist/WhisperStudio-v*-Windows-Setup.exe
+          path: |
+            Windows/dist/WhisperStudio-v*-Windows-Setup.exe
+            Windows/dist/SHA256SUMS.txt
           retention-days: 30
 
-      - name: Attach Setup.exe to GitHub Release
+      - name: Attach Setup.exe and SHA256SUMS to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: Windows/dist/WhisperStudio-v*-Windows-Setup.exe
+          files: |
+            Windows/dist/WhisperStudio-v*-Windows-Setup.exe
+            Windows/dist/SHA256SUMS.txt

@@ -5,10 +5,11 @@ For architectural notes, decisions, and bug history, see [`macOS/docs/DECISIONS_
 
 ---
 
-## [3.1.1] — Unreleased (WIP)
+## [3.1.1] — 2026-12-21 (Zero-PII Build Hardening, Checksums & Docs Consolidation)
 
 ### Changed
 - **Windows Version Bump (`3.1.1`) & Download Telemetry Format:** Updated Windows app version, PE `VersionInfo`, Inno Setup defaults, and UI labels to `3.1.1`, and formatted the model download status bar line with clear icons and separators (`⬇️ Downloading model: 38%  |  ⚡ 95.2 MB/s  |  💾 1181 / 3091 MB`).
+- **macOS Version Bump (`3.1.1`) & Clean Zero-PII Package:** Aligned `EngineProtocol.swift`, `Info.plist`, `Strings.swift`, and `whisper_engine.py` to `3.1.1`; built and installed `/Applications/Whisper Studio.app` with Zero-PII hardening (`-debug-prefix-map`, `-file-prefix-map`, `strip -x`, zero `/Users/` hits) and generated `macOS/dist/Whisper-Studio-v3.1.1-macOS.zip` + `SHA256SUMS.txt`.
 - **Zero-PII Build Hardening & Checksums (`macOS/Scripts/build_and_install_app.sh`, `Windows/scripts/build_inno.ps1`, `.github/workflows/windows-release.yml`):**
   - Added Swift `-debug-prefix-map` / `-file-prefix-map`, `strip -x` before `codesign`, and post-build `/Users/` verification in `macOS/Scripts/build_and_install_app.sh`.
   - Added `SHA256SUMS.txt` generation and release upload for Windows (`build_inno.ps1`, `windows-release.yml`) and verified local Windows build binaries are free of personal paths (CI `runneradmin` only).

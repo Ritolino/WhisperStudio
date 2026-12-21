@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WhisperEngine — Headless MLX Whisper backend for Whisper Studio 3.1.0 (macOS).
+WhisperEngine — Headless MLX Whisper backend for Whisper Studio 3.1.1 (macOS).
 Communicates strictly over stdin/stdout JSON Lines (one JSON object per line).
 """
 

@@ -32,7 +32,9 @@ cd "$ENGINE_DIR"
 
 echo "==> [2/4] Building WhisperStudio SwiftUI executable (arm64 release)..."
 cd "$APP_DIR"
-swift build -c release --arch arm64
+swift build -c release --arch arm64 \
+    -Xswiftc -debug-prefix-map -Xswiftc "$MACOS_DIR=/src" \
+    -Xswiftc -file-prefix-map -Xswiftc "$HOME=/home"
 SWIFT_BIN="$APP_DIR/.build/arm64-apple-macosx/release/WhisperStudio"
 if [[ ! -x "$SWIFT_BIN" ]]; then
     SWIFT_BIN="$APP_DIR/.build/release/WhisperStudio"
@@ -45,7 +47,14 @@ mkdir -p "$DEST_APP/Contents/MacOS" \
 
 cp "$APP_DIR/Info.plist" "$DEST_APP/Contents/Info.plist"
 cp "$SWIFT_BIN" "$DEST_APP/Contents/MacOS/WhisperStudio"
+strip -x "$DEST_APP/Contents/MacOS/WhisperStudio"
 chmod +x "$DEST_APP/Contents/MacOS/WhisperStudio"
+
+echo "==> Zero-PII binary check..."
+if strings "$DEST_APP/Contents/MacOS/WhisperStudio" | grep -E '/Users/' | grep -Ev '/Users/(runner|distiller)' | head -n 5; then
+    echo "ERROR: Local /Users/ path found in compiled WhisperStudio binary!" >&2
+    exit 1
+fi
 
 cp -R "$MACOS_DIR/dist_engine/WhisperEngine" "$DEST_APP/Contents/Resources/WhisperEngine"
 if [[ -f "$DEST_APP/Contents/Resources/WhisperEngine/ffmpeg" ]]; then

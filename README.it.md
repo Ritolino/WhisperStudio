@@ -7,8 +7,8 @@
 [![Piattaforme](https://img.shields.io/badge/Piattaforme-macOS%20%7C%20Windows-blue?logo=apple&logoColor=white)](https://github.com/Ritolino/WhisperStudio)
 [![Motore macOS](https://img.shields.io/badge/macOS-SwiftUI%20%2B%20Apple%20MLX-purple?logo=apple)](https://github.com/ml-explore/mlx-examples/tree/main/whisper)
 [![Motore Windows](https://img.shields.io/badge/Windows-PyQt6%20%2B%20CUDA%20%2F%20CPU-brightgreen?logo=nvidia)](https://developer.nvidia.com/cuda-toolkit)
-[![Release macOS](https://img.shields.io/badge/Release%20macOS-v3.1.0-orange)](https://github.com/Ritolino/WhisperStudio/releases/tag/v3.1.0)
-[![Release Windows](https://img.shields.io/badge/Release%20Windows-v3.1.0-orange)](https://github.com/Ritolino/WhisperStudio/releases/tag/v3.1.0)
+[![Release macOS](https://img.shields.io/badge/Release%20macOS-v3.1.1-orange)](https://github.com/Ritolino/WhisperStudio/releases/tag/v3.1.1)
+[![Release Windows](https://img.shields.io/badge/Release%20Windows-v3.1.1-orange)](https://github.com/Ritolino/WhisperStudio/releases/tag/v3.1.1)
 [![Licenza](https://img.shields.io/badge/Licenza-MIT-brightgreen.svg)](LICENSE)
 
 Un'applicazione desktop nativa, **privacy-first e con esecuzione 100% locale** per la trascrizione audio e video su **macOS** (Swift 6 nativo / SwiftUI + Apple Silicon MLX) e **Windows** (PyQt6 + NVIDIA CUDA 12 / CPU `INT8`). Progettata come alternativa gratuita, senza abbonamenti e senza telemetria ai servizi cloud e ai pesanti wrapper PyTorch, con esportazione simultanea in **Testo Semplice (`.txt`)** e **Microsoft Word (`.docx`)**.
@@ -21,15 +21,15 @@ Un'applicazione desktop nativa, **privacy-first e con esecuzione 100% locale** p
 
 | Piattaforma | Hardware Supportato | Formato Pacchetto | Link per il Download |
 | :--- | :--- | :--- | :--- |
-| **🍏 macOS** | Apple Silicon (M1 / M2 / M3 / M4 / M5) — macOS 26.0 Tahoe+ | Bundle Standalone (`.zip`) | [**Scarica Whisper Studio v3.1.0 (.zip)**](https://github.com/Ritolino/WhisperStudio/releases/download/v3.1.0/Whisper-Studio-v3.1.0-macOS.zip) |
-| **🪟 Windows** | Windows 10 / 11 (64-bit) — NVIDIA RTX/GTX o CPU Intel/AMD | Installer Windows (`Setup.exe`) | [**Scarica Whisper Studio v3.1.0 (Setup.exe)**](https://github.com/Ritolino/WhisperStudio/releases/download/v3.1.0/WhisperStudio-v3.1.0-Windows-Setup.exe) |
+| **🍏 macOS** | Apple Silicon (M1 / M2 / M3 / M4 / M5) — macOS 26.0 Tahoe+ | Bundle Standalone (`.zip`) | [**Scarica Whisper Studio v3.1.1 (.zip)**](https://github.com/Ritolino/WhisperStudio/releases/download/v3.1.1/Whisper-Studio-v3.1.1-macOS.zip) |
+| **🪟 Windows** | Windows 10 / 11 (64-bit) — NVIDIA RTX/GTX o CPU Intel/AMD | Installer Windows (`Setup.exe`) | [**Scarica Whisper Studio v3.1.1 (Setup.exe)**](https://github.com/Ritolino/WhisperStudio/releases/download/v3.1.1/WhisperStudio-v3.1.1-Windows-Setup.exe) |
 
 *È sufficiente scaricare il pacchetto per il proprio sistema e avviarlo — nessuna installazione manuale di Python o CUDA Toolkit richiesta.*
 
 > [!NOTE]
 > **Primo Avvio (Gatekeeper su macOS & SmartScreen su Windows):**
 > - **macOS:** Whisper Studio utilizza una firma locale gratuita *ad-hoc* (`codesign -s -`) anziché un certificato Apple Developer a pagamento. Trascina `Whisper Studio.app` in **`/Applications`**, prova ad aprirla una volta → **Fine**, poi autorizzala in **Impostazioni di Sistema → Privacy e Sicurezza → Apri comunque** (oppure esegui da Terminale: `xattr -dr com.apple.quarantine "/Applications/Whisper Studio.app" && open "/Applications/Whisper Studio.app"`).
-> - **Windows:** Poiché `WhisperStudio-v3.1.0-Windows-Setup.exe` è un installer open-source compilato con Nuitka + Inno Setup senza certificato EV commerciale, Windows SmartScreen o l'antivirus possono mostrare un avviso al primo avvio (*Editore sconosciuto*). Tutto il codice sorgente è aperto e verificabile in questo repository.
+> - **Windows:** Poiché `WhisperStudio-v3.1.1-Windows-Setup.exe` è un installer open-source compilato con Nuitka + Inno Setup senza certificato EV commerciale, Windows SmartScreen o l'antivirus possono mostrare un avviso al primo avvio (*Editore sconosciuto*). Tutto il codice sorgente è aperto e verificabile in questo repository.
 
 ---
 
@@ -42,8 +42,8 @@ Un'applicazione desktop nativa, **privacy-first e con esecuzione 100% locale** p
   - Configurato con `condition_on_previous_text=False`, `hallucination_silence_threshold=2.0` e deduplica dei segmenti brevi consecutivi identici (`<= 3` parole) su entrambe le piattaforme — più Silero VAD, `repetition_penalty=1.1` e `no_repeat_ngram_size=4` su Windows — per eliminare i loop nei silenzi e le ripetizioni finali sia su **Large-v3** che su **Large-v3 Turbo**.
   - Controlli dedicati **Scarica modello**, **Pausa download** (mantiene `.incomplete` / `.part` per la ripresa) e **Annulla download** utilizzabili anche a coda vuota, con telemetria di velocità in `MB/s` decimali.
 - **🚀 Architetture Native per Piattaforma**:
-  - **macOS (`v3.1.0`)**: Applicazione pura Swift 6 (`SwiftUI` + `AppKit`) per macOS 26.0+ Tahoe (`arm64`), collegata via JSON Lines (`stdin`/`stdout`) al processo helper isolato Python 3.12 Apple MLX (`WhisperEngine`), controlli nativi `NSTouchBar` e telemetria memoria allineata alla **Formula A** di Monitoraggio Attività (`SystemMemoryService`).
-  - **Windows (`v3.1.0`)**: PyQt6 + Faster-Whisper (`CTranslate2`) compilato nativamente con **Nuitka (`--standalone`)** e distribuito tramite **Inno Setup (`Setup.exe`)** (`WhisperStudio.exe`), Python 3.12 (64-bit), NVIDIA CUDA 12 / cuDNN 9 (`float16`), fallback automatico multithread su CPU (`INT8`), caching `nvml.dll` per la VRAM, cartella modelli AI personalizzabile (`%LOCALAPPDATA%\WhisperStudio\models` predefinita, modificabile al setup o in-app) e riordino drag-and-drop puro Qt con scroll live via rotellina del mouse.
+  - **macOS (`v3.1.1`)**: Applicazione pura Swift 6 (`SwiftUI` + `AppKit`) per macOS 26.0+ Tahoe (`arm64`), collegata via JSON Lines (`stdin`/`stdout`) al processo helper isolato Python 3.12 Apple MLX (`WhisperEngine`), controlli nativi `NSTouchBar` e telemetria memoria allineata alla **Formula A** di Monitoraggio Attività (`SystemMemoryService`).
+  - **Windows (`v3.1.1`)**: PyQt6 + Faster-Whisper (`CTranslate2`) compilato nativamente con **Nuitka (`--standalone`)** e distribuito tramite **Inno Setup (`Setup.exe`)** (`WhisperStudio.exe`), Python 3.12 (64-bit), NVIDIA CUDA 12 / cuDNN 9 (`float16`), fallback automatico multithread su CPU (`INT8`), caching `nvml.dll` per la VRAM, cartella modelli AI personalizzabile (`%LOCALAPPDATA%\WhisperStudio\models` predefinita, modificabile al setup o in-app) e riordino drag-and-drop puro Qt con scroll live via rotellina del mouse.
 - **🧠 Gestione Intelligente della Memoria**:
   - **Modalità Automatica**: Seleziona **Large-v3 Standard** su configurazioni ad alta memoria (**≥ 24 GB** di RAM unificata su Apple Silicon; GPU NVIDIA con **≥ 6 GB** VRAM su Windows) e imposta **Large-v3 Turbo** sulle macchine più leggere (inclusi Mac da 8 GB e 16 GB) per dimezzare i tempi mantenendo la massima fluidità.
   - **Modalità Manuale & Persistenza**: Scelta libera tra **Large-v3 Standard** e **Large-v3 Turbo**, preferenze salvate nativamente (`UserDefaults` su macOS, `QSettings` su Windows) e rilascio immediato di RAM/VRAM (`mx.clear_cache()` / `gc.collect()`) al termine o arresto del batch.
@@ -55,14 +55,13 @@ Un'applicazione desktop nativa, **privacy-first e con esecuzione 100% locale** p
 
 ---
 
-## 🆕 Novità della v3.1.0
+## 🆕 Novità della v3.1.1
 
-- **Compilazione Nuitka & Installer Ufficiale Windows (`Setup.exe`)**: Sostituito PyInstaller con **Nuitka (`--standalone`)** con metadati PE `VersionInfo` completi (`CompanyName: Ritolino`, Zero-PII) e introdotto l'installer **Inno Setup** (`WhisperStudio-v3.1.0-Windows-Setup.exe`) con scelta libera della cartella di installazione e della cartella modelli AI (`%LOCALAPPDATA%\WhisperStudio\models` di default, modificabile anche in *Impostazioni → Cartella modelli AI…* con migrazione automatica) e disinstallazione 100% pulita.
-- **Telemetria Download Modelli Unificata (`⬇️ / ⚡ / 💾`)**: Formattazione uniforme tra macOS e Windows (`⬇️ Download modello: 38%  |  ⚡ 95.2 MB/s  |  💾 1181 / 3091 MB`).
-- **Menu Aiuto & Guida macOS**: Aggiunta la voce *Aiuto ➔ Segnala un problema su GitHub…* con indicazione per allegare i log (`~/Library/Logs/WhisperStudio/`), rimosso il menu superfluo `Vista` mantenendo `Finestra` prima di `Aiuto`, e riorganizzate le cartelle `macOS/Resources/` e `Windows/` (`src/`, `resources/`, `scripts/`, `installer/`, `docs/`).
-- **Migliorie CUDA & Updater Windows**: Rimossa la chiamata `ctypes.CDLL` all'avvio per CUDA a favore di `os.add_dll_directory` con handle persistenti e priorità agli asset `.exe` (`Setup.exe`) nell'updater GitHub.
+- **Hardening Build Zero-PII & `SHA256SUMS.txt`**: Aggiunti `-debug-prefix-map` / `-file-prefix-map`, `strip -x` e verifica post-build `/Users/` su macOS, oltre alla generazione e pubblicazione dei checksum `SHA256SUMS.txt` per entrambi i pacchetti macOS e Windows.
+- **Telemetria Download Modelli Unificata (`⬇️ / ⚡ / 💾`)**: Allineata la riga di stato del download su Windows con macOS (`⬇️ Download modello: 38%  |  ⚡ 95.2 MB/s  |  💾 1181 / 3091 MB`).
+- **Consolidamento Documentazione Snella**: Unificati i changelog di piattaforma nell'unico `CHANGELOG.md` di root e riorganizzata la documentazione tecnica in `ARCHITECTURE.md` e `DECISIONS_AND_BUGS.md`.
 
-*Per la cronologia tecnica completa consulta [`CHANGELOG.md`](CHANGELOG.md), [`macOS/docs/CHANGELOG.md`](macOS/docs/CHANGELOG.md) e [`Windows/docs/CHANGELOG.md`](Windows/docs/CHANGELOG.md).*
+*Per la cronologia completa e le note ingegneristiche consulta [`CHANGELOG.md`](CHANGELOG.md), [`macOS/docs/DECISIONS_AND_BUGS.md`](macOS/docs/DECISIONS_AND_BUGS.md) e [`Windows/docs/DECISIONS_AND_BUGS.md`](Windows/docs/DECISIONS_AND_BUGS.md).*
 
 ---
 
@@ -165,7 +164,7 @@ WhisperStudio/
 │   ├── Engine/                   # Helper isolato Python 3.12 MLX JSONL e spec PyInstaller
 │   ├── Resources/                # AppIcon.icns, icone e binario arm64 ffmpeg
 │   ├── Scripts/                  # Script di build, firma inside-out e installazione /Applications
-│   └── docs/                     # CHANGELOG, DECISIONS, ARCHITECTURE, DESIGN_SYSTEM, BUGS_AND_RISKS
+│   └── docs/                     # ARCHITECTURE, DECISIONS_AND_BUGS
 │
 └── Windows/                      # Edizione Windows (PyQt6 + Faster-Whisper CUDA 12 / CPU)
     ├── README.md / README.it.md
@@ -175,7 +174,7 @@ WhisperStudio/
     ├── installer/                # Script Inno Setup (WhisperStudio.iss)
     ├── requirements.txt          # Dipendenze Python 3.12 + CUDA 12 / cuDNN 9 + Nuitka
     ├── ISTRUZIONI.txt / INSTRUCTIONS.txt
-    └── docs/                     # CHANGELOG, DECISIONS, ARCHITECTURE, RELEASE_AV_CHECKLIST, BUGS_AND_RISKS
+    └── docs/                     # ARCHITECTURE, DECISIONS_AND_BUGS, RELEASE_AV_CHECKLIST
 ```
 
 ---
